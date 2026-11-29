@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "study-os-v2";
+const CACHE_NAME = "study-os-v3";
 
 const APP_FILES = [
   "./",
@@ -9,7 +8,6 @@ const APP_FILES = [
   "./manifest.json"
 ];
 
-// Install and cache app files
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -20,34 +18,52 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// Activate and clean old caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
-      );
-    })
+      )
+    )
   );
 
   self.clients.claim();
 });
 
-// Serve cached files
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) return cachedResponse;
+  const url = new URL(event.request.url);
 
-      return fetch(event.request).catch(() => {
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request, { cache: "no-store" })
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, copy);
+          });
+        }
+
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+
+        if (cached) return cached;
+
         if (event.request.mode === "navigate") {
           return caches.match("./index.html");
         }
-      });
-    })
+
+        return new Response("Offline resource unavailable", {
+          status: 503
+        });
+      })
   );
 });
