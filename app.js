@@ -48,7 +48,9 @@ if ("serviceWorker" in navigator) {
       });
   });
 }
-// SUBJECTS SECTION — PREMIUM STRUCTURE
+
+      
+// SUBJECTS SECTION — INLINE CHAPTER MANAGEMENT
 
 const subjectsButton = document.getElementById("subjectsBtn");
 const mainContent = document.getElementById("mainContent");
@@ -82,23 +84,11 @@ function openSubjects() {
 
     <div class="subject-form-card">
       <h3>Add New Subject</h3>
-
       <form id="subjectForm">
-        <input
-          id="subjectInput"
-          type="text"
-          placeholder="Subject name"
-          maxlength="50"
-          required
-        >
-
-        <input
-          id="subjectDescription"
-          type="text"
-          placeholder="Short description (optional)"
-          maxlength="100"
-        >
-
+        <input id="subjectInput" type="text"
+          placeholder="Subject name" maxlength="50" required>
+        <input id="subjectDescription" type="text"
+          placeholder="Short description (optional)" maxlength="100>
         <select id="subjectColor">
           <option value="blue">Blue</option>
           <option value="purple">Purple</option>
@@ -106,18 +96,14 @@ function openSubjects() {
           <option value="orange">Orange</option>
           <option value="pink">Pink</option>
         </select>
-
         <button type="submit">+ Add Subject</button>
       </form>
     </div>
 
     <div class="subjects-toolbar">
       <h3>Your Library</h3>
-      <input
-        id="subjectSearch"
-        type="search"
-        placeholder="Search subjects..."
-      >
+      <input id="subjectSearch" type="search"
+        placeholder="Search subjects...">
     </div>
 
     <div id="subjectList" class="subject-grid"></div>
@@ -132,14 +118,14 @@ function openSubjects() {
   const searchInput = document.getElementById("subjectSearch");
   const list = document.getElementById("subjectList");
 
-  // Support previously saved subjects
   let subjects = JSON.parse(
     localStorage.getItem("studyOS-subjects") || "[]"
   );
 
+  // Preserve old subject data and add chapter storage.
   subjects = subjects.map((subject, index) => {
     if (typeof subject === "string") {
-      return {
+      subject = {
         id: "subject-" + Date.now() + "-" + index,
         name: subject,
         description: "",
@@ -147,7 +133,26 @@ function openSubjects() {
       };
     }
 
-    return subject;
+    return {
+      ...subject,
+      chapters: Array.isArray(subject.chapters)
+        ? subject.chapters.map((chapter, chapterIndex) => {
+            if (typeof chapter === "string") {
+              return {
+                id: "chapter-" + Date.now() + "-" + chapterIndex,
+                name: chapter,
+                completed: false
+              };
+            }
+
+            return {
+              id: chapter.id || "chapter-" + Date.now() + "-" + chapterIndex,
+              name: chapter.name || "",
+              completed: Boolean(chapter.completed)
+            };
+          })
+        : []
+    };
   });
 
   function saveSubjects() {
@@ -163,6 +168,15 @@ function openSubjects() {
       subjects.length;
   }
 
+  function createElement(tag, className, content) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+
+    return element;
+  }
+
   function renderSubjects(filter = "") {
     list.replaceChildren();
 
@@ -171,37 +185,35 @@ function openSubjects() {
     );
 
     filtered.forEach(subject => {
-      const card = document.createElement("article");
-      card.className = "subject-card color-" + subject.color;
+      const card = createElement(
+        "article",
+        "subject-card color-" + subject.color
+      );
 
-      const icon = document.createElement("div");
-      icon.className = "subject-icon";
-      icon.textContent = subject.name.charAt(0).toUpperCase();
+      const top = createElement("div", "subject-card-top");
 
-      const details = document.createElement("div");
-      details.className = "subject-details";
+      const icon = createElement(
+        "div",
+        "subject-icon",
+        subject.name.charAt(0).toUpperCase()
+      );
 
-      const title = document.createElement("h4");
-      title.textContent = subject.name;
+      const details = createElement("div", "subject-details");
 
-      const description = document.createElement("p");
-      description.textContent =
-        subject.description || "No description added yet.";
+      const title = createElement("h4", "", subject.name);
 
-      const progress = document.createElement("div");
-      progress.className = "subject-progress";
+      const description = createElement(
+        "p",
+        "",
+        subject.description || "No description added yet."
+      );
 
-      const chapterInfo = document.createElement("span");
-      chapterInfo.textContent = "Chapter tracking coming next";
+      details.append(title, description);
 
-      progress.appendChild(chapterInfo);
+      const actions = createElement("div", "subject-actions");
 
-      const actions = document.createElement("div");
-      actions.className = "subject-actions";
-
-      const editButton = document.createElement("button");
+      const editButton = createElement("button", "", "Edit");
       editButton.type = "button";
-      editButton.textContent = "Edit";
 
       editButton.addEventListener("click", () => {
         const updatedName = prompt("Edit subject name:", subject.name);
@@ -230,12 +242,13 @@ function openSubjects() {
         renderSubjects(searchInput.value);
       });
 
-      const deleteButton = document.createElement("button");
+      const deleteButton = createElement("button", "", "Delete");
       deleteButton.type = "button";
-      deleteButton.textContent = "Delete";
 
       deleteButton.addEventListener("click", () => {
-        if (!confirm("Delete " + subject.name + "?")) return;
+        if (!confirm("Delete " + subject.name + " and its chapters?")) {
+          return;
+        }
 
         subjects = subjects.filter(item => item.id !== subject.id);
 
@@ -244,19 +257,181 @@ function openSubjects() {
       });
 
       actions.append(editButton, deleteButton);
-      details.append(title, description, progress);
-      card.append(icon, details, actions);
+      top.append(icon, details, actions);
+
+      // Chapter management area
+      const chapterArea = createElement(
+        "div",
+        "subject-chapter-area"
+      );
+
+      const chapterHeading = createElement(
+        "div",
+        "chapter-heading"
+      );
+
+      const chapterTitle = createElement("h5", "", "Chapters");
+
+      const completed = subject.chapters.filter(
+        chapter => chapter.completed
+      ).length;
+
+      const total = subject.chapters.length;
+
+      const chapterCount = createElement(
+        "span",
+        "chapter-count",
+        `${completed}/${total} completed`
+      );
+
+      chapterHeading.append(chapterTitle, chapterCount);
+
+      const progressTrack = createElement(
+        "div",
+        "chapter-progress-track"
+      );
+
+      const progressFill = createElement(
+        "div",
+        "chapter-progress-fill"
+      );
+
+      const percentage = total
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+      progressFill.style.width = percentage + "%";
+      progressTrack.appendChild(progressFill);
+
+      const chapterList = createElement(
+        "div",
+        "chapter-list"
+      );
+
+      subject.chapters.forEach(chapter => {
+        const chapterRow = createElement(
+          "div",
+          "chapter-row"
+        );
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = chapter.completed;
+        checkbox.setAttribute(
+          "aria-label",
+          "Mark " + chapter.name + " completed"
+        );
+
+        checkbox.addEventListener("change", () => {
+          chapter.completed = checkbox.checked;
+          saveSubjects();
+          renderSubjects(searchInput.value);
+        });
+
+        const chapterName = createElement(
+          "span",
+          chapter.completed ? "chapter-name completed" : "chapter-name",
+          chapter.name
+        );
+
+        const removeButton = createElement(
+          "button",
+          "chapter-delete",
+          "×"
+        );
+
+        removeButton.type = "button";
+        removeButton.setAttribute("aria-label", "Delete chapter");
+
+        removeButton.addEventListener("click", () => {
+          subject.chapters = subject.chapters.filter(
+            item => item.id !== chapter.id
+          );
+
+          saveSubjects();
+          renderSubjects(searchInput.value);
+        });
+
+        chapterRow.append(checkbox, chapterName, removeButton);
+        chapterList.appendChild(chapterRow);
+      });
+
+      if (total === 0) {
+        chapterList.appendChild(
+          createElement(
+            "p",
+            "chapter-empty",
+            "No chapters added yet."
+          )
+        );
+      }
+
+      const chapterForm = createElement(
+        "form",
+        "chapter-form"
+      );
+
+      const chapterInput = document.createElement("input");
+      chapterInput.type = "text";
+      chapterInput.placeholder = "Enter chapter name...";
+      chapterInput.maxLength = 100;
+      chapterInput.required = true;
+
+      const addChapterButton = createElement(
+        "button",
+        "",
+        "+ Add"
+      );
+
+      addChapterButton.type = "submit";
+
+      chapterForm.append(chapterInput, addChapterButton);
+
+      chapterForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const chapterName = chapterInput.value.trim();
+
+        if (!chapterName) return;
+
+        if (subject.chapters.some(chapter =>
+          chapter.name.toLowerCase() === chapterName.toLowerCase()
+        )) {
+          alert("This chapter already exists.");
+          return;
+        }
+
+        subject.chapters.push({
+          id: "chapter-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+          name: chapterName,
+          completed: false
+        });
+
+        saveSubjects();
+        renderSubjects(searchInput.value);
+      });
+
+      chapterArea.append(
+        chapterHeading,
+        progressTrack,
+        chapterList,
+        chapterForm
+      );
+
+      card.append(top, chapterArea);
       list.appendChild(card);
     });
 
     if (filtered.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "subjects-empty";
-      empty.textContent = filter
-        ? "No matching subjects found."
-        : "No subjects yet. Add your first subject above.";
-
-      list.appendChild(empty);
+      list.appendChild(
+        createElement(
+          "p",
+          "subjects-empty",
+          filter
+            ? "No matching subjects found."
+            : "No subjects yet. Add your first subject above."
+        )
+      );
     }
 
     saveSubjects();
@@ -280,7 +455,8 @@ function openSubjects() {
       id: "subject-" + Date.now(),
       name,
       description: descriptionInput.value.trim(),
-      color: colorInput.value
+      color: colorInput.value,
+      chapters: []
     });
 
     form.reset();
