@@ -1,0 +1,12 @@
+
+{
+  "name": "STUDY OS",
+  "short_name": "STUDY OS",
+  "description": "Your personal academic command center.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020"
+}
