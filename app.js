@@ -88,7 +88,7 @@ function openSubjects() {
         <input id="subjectInput" type="text"
           placeholder="Subject name" maxlength="50" required>
         <input id="subjectDescription" type="text"
-          placeholder="Short description (optional)" maxlength="100>
+          placeholder="Short description" (optional)" maxlength="100>
         <select id="subjectColor">
           <option value="blue">Blue</option>
           <option value="purple">Purple</option>
