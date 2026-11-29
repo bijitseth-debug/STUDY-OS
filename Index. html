@@ -8,6 +8,7 @@
   <meta name="description" content="STUDY OS - Your personal academic command center.">
   <title>STUDY OS</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
 </head>
 <body>
   <div id="app">
