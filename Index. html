@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="STUDY OS - Your personal academic command center.">
+  <title>STUDY OS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1>STUDY OS</h1>
+      <button id="themeToggle" aria-label="Toggle theme">☀️</button>
+    </header>
+
+    <main id="mainContent">
+      <section class="welcome">
+        <p class="eyebrow">YOUR ACADEMIC COMMAND CENTER</p>
+        <h2>Welcome back.</h2>
+        <p>Plan better. Study smarter. Stay consistent.</p>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card">
+          <span>Subjects</span>
+          <strong id="subjectCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Pending Tasks</span>
+          <strong id="taskCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Study Hours</span>
+          <strong id="studyHours">0</strong>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h3>Today's Overview</h3>
+        <p id="todayDate">Loading date...</p>
+        <p>Your academic journey starts here.</p>
+      </section>
+
+      <section class="panel">
+        <h3>Quick Access</h3>
+        <div class="quick-grid">
+          <button>Subjects</button>
+          <button>Timetable</button>
+          <button>Assignments</button>
+          <button>Focus Mode</button>
+          <button>Notes</button>
+          <button>Analytics</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      STUDY OS · YOUR SPACE TO GROW
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
