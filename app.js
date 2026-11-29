@@ -35,3 +35,16 @@ themeButton.addEventListener("click", () => {
     isLight ? "light" : "dark"
   );
 });
+// Register service worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then(() => {
+        console.log("STUDY OS: Offline support registered.");
+      })
+      .catch((error) => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
