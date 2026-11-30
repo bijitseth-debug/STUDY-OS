@@ -464,3 +464,153 @@ body.light .welcome p:last-child {
     gap: 10px;
   }
 }
+
+/* ===== SUBJECT CHAPTER MANAGEMENT ===== */
+
+.subject-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.subject-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.subject-chapter-area {
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color, rgba(128,128,128,0.2));
+}
+
+.chapter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chapter-count {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.chapter-progress-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-light, rgba(128,128,128,0.15));
+  margin-bottom: 14px;
+}
+
+.chapter-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--card-accent, #6c63ff);
+  transition: width 0.3s ease;
+}
+
+.chapter-list {
+  display: grid;
+  gap: 8px;
+}
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-light, rgba(128,128,128,0.08));
+}
+
+.chapter-row input[type="checkbox"] {
+  accent-color: var(--card-accent, #6c63ff);
+  flex-shrink: 0;
+}
+
+.chapter-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.chapter-name.completed {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.chapter-delete {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #888);
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.chapter-delete:hover {
+  color: #ef5350;
+  background: rgba(239,83,80,0.1);
+}
+
+.chapter-empty {
+  font-size: 13px;
+  opacity: 0.6;
+  padding: 8px 0;
+}
+
+.chapter-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chapter-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color, rgba(128,128,128,0.25));
+  background: var(--input-bg, transparent);
+  color: var(--text-color, inherit);
+  outline: none;
+}
+
+.chapter-form input:focus {
+  border-color: var(--card-accent, #6c63ff);
+}
+
+.chapter-form button {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 9px;
+  background: var(--card-accent, #6c63ff);
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .subject-card-top {
+    flex-direction: column;
+  }
+
+  .chapter-form {
+    flex-wrap: wrap;
+  }
+
+  .chapter-form input {
+    width: 100%;
+  }
+}
+
