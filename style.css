@@ -614,3 +614,295 @@ body.light .welcome p:last-child {
   }
 }
 
+/* =================================
+   STUDY OS — PREMIUM TIMETABLE
+================================= */
+
+.timetable-section {
+  margin-top: 30px;
+  padding-bottom: 30px;
+  animation: timetableEnter 0.4s ease;
+}
+
+@keyframes timetableEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.timetable-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 26px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #192f59, #34265e);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.timetable-header h2 {
+  font-size: clamp(25px, 5vw, 34px);
+  margin-bottom: 8px;
+}
+
+.timetable-header p:last-child {
+  color: #c4cce4;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.timetable-range {
+  min-width: 75px;
+  padding: 13px;
+  text-align: center;
+  border-radius: 15px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.13);
+}
+
+.timetable-range strong,
+.timetable-range span {
+  display: block;
+}
+
+.timetable-range strong {
+  font-size: 27px;
+  color: #ffffff;
+}
+
+.timetable-range span {
+  font-size: 11px;
+  color: #c4cce4;
+}
+
+/* Calendar panel */
+
+.timetable-calendar,
+.timetable-day-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.timetable-week-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.timetable-week-heading h3 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+.timetable-week-heading p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.timetable-week-heading button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text);
+  font-size: 25px;
+  line-height: 1;
+  transition: 0.2s;
+}
+
+.timetable-week-heading button:not(:disabled):hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.timetable-week-heading button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Date selector */
+
+.timetable-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.timetable-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px 3px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--surface-light);
+  color: var(--text);
+  transition: 0.2s ease;
+}
+
+.timetable-day span {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.timetable-day strong {
+  font-size: 18px;
+}
+
+.timetable-day:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.timetable-day.active {
+  background: linear-gradient(145deg, #648cff, #8061df);
+  border-color: transparent;
+  box-shadow: 0 5px 15px rgba(100,140,255,0.25);
+  color: #fff;
+}
+
+.timetable-day.active span {
+  color: rgba(255,255,255,0.8);
+}
+
+/* Selected day */
+
+.timetable-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.timetable-day-heading .eyebrow {
+  margin-bottom: 7px;
+}
+
+.timetable-day-heading h3 {
+  font-size: 20px;
+}
+
+#selectedDayLabel {
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: var(--surface-light);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Empty schedule state */
+
+.timetable-empty {
+  text-align: center;
+  padding: 35px 15px;
+  border: 1px dashed var(--border);
+  border-radius: 15px;
+  background: var(--surface-light);
+}
+
+.timetable-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  margin-bottom: 14px;
+  border-radius: 17px;
+  background: rgba(100,140,255,0.12);
+  color: var(--primary);
+  font-size: 27px;
+}
+
+.timetable-empty h4 {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.timetable-empty p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Mobile layout */
+
+@media (max-width: 480px) {
+  .timetable-header {
+    padding: 20px 16px;
+  }
+
+  .timetable-calendar,
+  .timetable-day-panel {
+    padding: 15px 12px;
+  }
+
+  .timetable-days {
+    gap: 4px;
+  }
+
+  .timetable-day {
+    padding: 12px 2px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+
+  .timetable-day span {
+    font-size: 9px;
+  }
+
+  .timetable-day strong {
+    font-size: 15px;
+  }
+
+  .timetable-day-heading h3 {
+    font-size: 17px;
+  }
+}
+
+/* Light theme adjustments */
+
+body.light .timetable-header {
+  background: linear-gradient(135deg, #dce8ff, #e8e1ff);
+  border-color: #d9e0f0;
+}
+
+body.light .timetable-header p:last-child {
+  color: #46577b;
+}
+
+body.light .timetable-range {
+  background: rgba(255,255,255,0.55);
+  border-color: rgba(80,100,150,0.15);
+}
+
+body.light .timetable-range strong {
+  color: #26365c;
+}
+
+body.light .timetable-range span {
+  color: #526487;
+}
+
