@@ -473,3 +473,213 @@ function openSubjects() {
 
   section.scrollIntoView({ behavior: "smooth" });
 }
+
+/* =================================
+   STUDY OS — TIMETABLE FOUNDATION
+================================= */
+
+const timetableButton = document.getElementById("timetableBtn");
+
+timetableButton.addEventListener("click", openTimetable);
+
+function openTimetable() {
+  let section = document.getElementById("timetableSection");
+
+  if (section) {
+    section.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const lastDate = new Date(today);
+  lastDate.setDate(lastDate.getDate() + 29);
+
+  let selectedDate = new Date(today);
+
+  function dateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getWeekStart(date) {
+    const result = new Date(date);
+    const day = result.getDay();
+    result.setDate(result.getDate() - (day === 0 ? 6 : day - 1));
+    result.setHours(0, 0, 0, 0);
+    return result;
+  }
+
+  function formatDate(date, options) {
+    return date.toLocaleDateString("en-IN", options);
+  }
+
+  section = document.createElement("section");
+  section.id = "timetableSection";
+  section.className = "timetable-section";
+
+  section.innerHTML = `
+    <div class="timetable-header">
+      <div>
+        <p class="eyebrow">PLAN YOUR NEXT 30 DAYS</p>
+        <h2>My Timetable</h2>
+        <p>Build your schedule, one time slot at a time.</p>
+      </div>
+      <div class="timetable-range">
+        <strong>30</strong>
+        <span>Days</span>
+      </div>
+    </div>
+
+    <div class="timetable-calendar">
+      <div class="timetable-week-heading">
+        <button id="previousWeek" type="button"
+          aria-label="Previous week">‹</button>
+        <div>
+          <h3 id="timetableWeekLabel">This week</h3>
+          <p id="timetableRangeLabel"></p>
+        </div>
+        <button id="nextWeek" type="button"
+          aria-label="Next week">›</button>
+      </div>
+
+      <div id="timetableDays" class="timetable-days"></div>
+    </div>
+
+    <div class="timetable-day-panel">
+      <div class="timetable-day-heading">
+        <div>
+          <p class="eyebrow">SELECTED DATE</p>
+          <h3 id="selectedDayTitle"></h3>
+        </div>
+        <span id="selectedDayLabel"></span>
+      </div>
+
+      <div id="timetableSessions" class="timetable-sessions">
+        <div class="timetable-empty">
+          <span class="timetable-empty-icon">◷</span>
+          <h4>No sessions planned</h4>
+          <p>Your time slots for this date will appear here.</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  mainContent.appendChild(section);
+
+  const daysContainer = document.getElementById("timetableDays");
+  const weekLabel = document.getElementById("timetableWeekLabel");
+  const rangeLabel = document.getElementById("timetableRangeLabel");
+  const selectedTitle = document.getElementById("selectedDayTitle");
+  const selectedLabel = document.getElementById("selectedDayLabel");
+
+  const previousButton = document.getElementById("previousWeek");
+  const nextButton = document.getElementById("nextWeek");
+
+  function renderTimetableCalendar() {
+    daysContainer.replaceChildren();
+
+    const weekStart = getWeekStart(selectedDate);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+
+    weekLabel.textContent =
+      formatDate(weekStart, { day: "numeric", month: "short" }) +
+      " – " +
+      formatDate(weekEnd, { day: "numeric", month: "short" });
+
+    const visibleStart = new Date(
+      Math.max(weekStart.getTime(), today.getTime())
+    );
+
+    const visibleEnd = new Date(
+      Math.min(weekEnd.getTime(), lastDate.getTime())
+    );
+
+    rangeLabel.textContent =
+      "Available until " +
+      formatDate(lastDate, {
+        day: "numeric",
+        month: "long"
+      });
+
+    const cursor = new Date(visibleStart);
+
+    while (cursor <= visibleEnd) {
+      const date = new Date(cursor);
+
+      const dayButton = document.createElement("button");
+      dayButton.type = "button";
+      dayButton.className = "timetable-day";
+
+      if (dateKey(date) === dateKey(selectedDate)) {
+        dayButton.classList.add("active");
+      }
+
+      const dayName = document.createElement("span");
+      dayName.textContent = formatDate(date, {
+        weekday: "short"
+      });
+
+      const dayNumber = document.createElement("strong");
+      dayNumber.textContent = date.getDate();
+
+      dayButton.append(dayName, dayNumber);
+
+      dayButton.addEventListener("click", () => {
+        selectedDate = new Date(date);
+        renderTimetableCalendar();
+      });
+
+      daysContainer.appendChild(dayButton);
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    selectedTitle.textContent = formatDate(selectedDate, {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    });
+
+    selectedLabel.textContent =
+      dateKey(selectedDate) === dateKey(today)
+        ? "TODAY"
+        : "PLANNED DAY";
+
+    previousButton.disabled =
+      weekStart <= getWeekStart(today);
+
+    const nextWeekStart = new Date(weekStart);
+    nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+
+    nextButton.disabled = nextWeekStart > lastDate;
+  }
+
+  previousButton.addEventListener("click", () => {
+    const nextDate = new Date(selectedDate);
+    nextDate.setDate(nextDate.getDate() - 7);
+
+    if (nextDate < today) return;
+
+    selectedDate = nextDate;
+    renderTimetableCalendar();
+  });
+
+  nextButton.addEventListener("click", () => {
+    const nextDate = new Date(selectedDate);
+    nextDate.setDate(nextDate.getDate() + 7);
+
+    if (nextDate > lastDate) return;
+
+    selectedDate = nextDate;
+    renderTimetableCalendar();
+  });
+
+  renderTimetableCalendar();
+
+  section.scrollIntoView({ behavior: "smooth" });
+}
+
