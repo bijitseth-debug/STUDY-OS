@@ -776,7 +776,155 @@ function openTimetable() {
     selectedDate = nextDate;
     renderTimetableCalendar();
   });
+    
+  const addSessionButton = document.getElementById("addSessionToggle");
+  const sessionForm = document.getElementById("sessionForm");
+  const cancelSessionButton = document.getElementById("cancelSessionButton");
+  const subjectSelect = document.getElementById("sessionSubject");
 
+  let timetableSessions = {};
+
+  try {
+    timetableSessions = JSON.parse(
+      localStorage.getItem("studyOS-timetable") || "{}"
+    );
+  } catch (error) {
+    timetableSessions = {};
+  }
+
+  function saveTimetableSessions() {
+    localStorage.setItem(
+      "studyOS-timetable",
+      JSON.stringify(timetableSessions)
+    );
+  }
+
+  function renderSessions() {
+    const container = document.getElementById("timetableSessions");
+    container.replaceChildren();
+
+    const sessions = timetableSessions[dateKey(selectedDate)] || [];
+
+    if (sessions.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "timetable-empty";
+      empty.innerHTML = `
+        <span class="timetable-empty-icon">◷</span>
+        <h4>No sessions planned</h4>
+        <p>Your time slots for this date will appear here.</p>
+      `;
+      container.appendChild(empty);
+      return;
+    }
+
+    sessions.sort((a, b) => a.start.localeCompare(b.start));
+
+    sessions.forEach(session => {
+      const card = document.createElement("div");
+      card.className = "session-card";
+
+      const title = document.createElement("h4");
+      title.textContent = session.title;
+
+      const time = document.createElement("p");
+      time.textContent = `${session.start} – ${session.end}`;
+
+      const subject = document.createElement("p");
+      subject.textContent = session.subject;
+
+      card.append(title, time, subject);
+
+      if (session.notes) {
+        const notes = document.createElement("p");
+        notes.textContent = session.notes;
+        card.appendChild(notes);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  addSessionButton.addEventListener("click", () => {
+    const subjects = JSON.parse(
+      localStorage.getItem("studyOS-subjects") || "[]"
+    );
+
+    subjectSelect.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose a subject";
+    subjectSelect.appendChild(placeholder);
+
+    subjects.forEach(subject => {
+      const option = document.createElement("option");
+      option.value = subject.name;
+      option.textContent = subject.name;
+      subjectSelect.appendChild(option);
+    });
+
+    sessionForm.hidden = false;
+    addSessionButton.hidden = true;
+  });
+
+  cancelSessionButton.addEventListener("click", () => {
+    sessionForm.reset();
+    sessionForm.hidden = true;
+    addSessionButton.hidden = false;
+  });
+
+  sessionForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const subject = subjectSelect.value;
+    const title = document.getElementById("sessionTitle").value.trim();
+    const start = document.getElementById("sessionStart").value;
+    const end = document.getElementById("sessionEnd").value;
+    const notes = document.getElementById("sessionNotes").value.trim();
+
+    if (!subject) {
+      alert("Please choose a subject.");
+      return;
+    }
+
+    if (start >= end) {
+      alert("End time must be later than start time.");
+      return;
+    }
+
+    const key = dateKey(selectedDate);
+    const sessions = timetableSessions[key] || [];
+
+    const overlaps = sessions.some(session =>
+      start < session.end && end > session.start
+    );
+
+    if (overlaps) {
+      alert("This session overlaps with another session.");
+      return;
+    }
+
+    sessions.push({
+      id: "session-" + Date.now(),
+      subject,
+      title,
+      start,
+      end,
+      notes
+    });
+
+    timetableSessions[key] = sessions;
+    saveTimetableSessions();
+
+    sessionForm.reset();
+    sessionForm.hidden = true;
+    addSessionButton.hidden = false;
+
+    renderSessions();
+  });
+
+  renderSessions();
+  
   renderTimetableCalendar();
 
   section.scrollIntoView({ behavior: "smooth" });
