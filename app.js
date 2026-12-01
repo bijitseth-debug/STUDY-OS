@@ -783,7 +783,7 @@ function openTimetable() {
   const cancelSessionButton = document.getElementById("cancelSessionButton");
   const subjectSelect = document.getElementById("sessionSubject");
   let editingSessionId = null;
-
+  let editingSessionDateKey = null;
   let timetableSessions = {};
 
   try {
@@ -903,66 +903,107 @@ function renderSessions() {
 }
   
 
-  addSessionButton.addEventListener("click", () => {
-    const subjects = JSON.parse(
-      localStorage.getItem("studyOS-subjects") || "[]"
+  
+function loadSessionSubjects() {
+  const subjects = JSON.parse(
+    localStorage.getItem("studyOS-subjects") || "[]"
+  );
+
+  subjectSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose a subject";
+  subjectSelect.appendChild(placeholder);
+
+  subjects.forEach(subject => {
+    const option = document.createElement("option");
+    option.value = subject.name;
+    option.textContent = subject.name;
+    subjectSelect.appendChild(option);
+  });
+}
+
+function resetSessionForm() {
+  editingSessionId = null;
+  editingSessionDateKey = null;
+
+  sessionForm.reset();
+  sessionForm.hidden = true;
+  addSessionButton.hidden = false;
+
+  document.getElementById("sessionFormTitle").textContent =
+    "New Study Session";
+
+  document.getElementById("saveSessionButton").textContent =
+    "Save Session";
+}
+
+addSessionButton.addEventListener("click", () => {
+  resetSessionForm();
+  loadSessionSubjects();
+
+  sessionForm.hidden = false;
+  addSessionButton.hidden = true;
+});
+
+cancelSessionButton.addEventListener("click", () => {
+  resetSessionForm();
+});
+
+sessionForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const subject = subjectSelect.value;
+  const title = document.getElementById("sessionTitle").value.trim();
+  const start = document.getElementById("sessionStart").value;
+  const end = document.getElementById("sessionEnd").value;
+  const notes = document.getElementById("sessionNotes").value.trim();
+
+  if (!subject) {
+    alert("Please choose a subject.");
+    return;
+  }
+
+  if (start >= end) {
+    alert("End time must be later than start time.");
+    return;
+  }
+
+  const key = editingSessionDateKey || dateKey(selectedDate);
+  const sessions = timetableSessions[key] || [];
+
+  const overlaps = sessions.some(session =>
+    session.id !== editingSessionId &&
+    start < session.end &&
+    end > session.start
+  );
+
+  if (overlaps) {
+    alert("This session overlaps with another session.");
+    return;
+  }
+
+  if (editingSessionId) {
+    const index = sessions.findIndex(
+      session => session.id === editingSessionId
     );
 
-    subjectSelect.replaceChildren();
-
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "Choose a subject";
-    subjectSelect.appendChild(placeholder);
-
-    subjects.forEach(subject => {
-      const option = document.createElement("option");
-      option.value = subject.name;
-      option.textContent = subject.name;
-      subjectSelect.appendChild(option);
-    });
-
-    sessionForm.hidden = false;
-    addSessionButton.hidden = true;
-  });
-
-  cancelSessionButton.addEventListener("click", () => {
-    sessionForm.reset();
-    sessionForm.hidden = true;
-    addSessionButton.hidden = false;
-  });
-
-  sessionForm.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const subject = subjectSelect.value;
-    const title = document.getElementById("sessionTitle").value.trim();
-    const start = document.getElementById("sessionStart").value;
-    const end = document.getElementById("sessionEnd").value;
-    const notes = document.getElementById("sessionNotes").value.trim();
-
-    if (!subject) {
-      alert("Please choose a subject.");
+    if (index === -1) {
+      alert("Session not found. Please try again.");
+      resetSessionForm();
       return;
     }
 
-    if (start >= end) {
-      alert("End time must be later than start time.");
-      return;
-    }
-
-    const key = dateKey(selectedDate);
-    const sessions = timetableSessions[key] || [];
-
-    const overlaps = sessions.some(session =>
-      start < session.end && end > session.start
-    );
-
-    if (overlaps) {
-      alert("This session overlaps with another session.");
-      return;
-    }
-
+    sessions[index] = {
+      ...sessions[index],
+      subject,
+      title,
+      start,
+      end,
+      notes
+    };
+  } else {
     sessions.push({
       id: "session-" + Date.now(),
       subject,
@@ -971,13 +1012,15 @@ function renderSessions() {
       end,
       notes
     });
+  }
 
-    timetableSessions[key] = sessions;
-    saveTimetableSessions();
+  timetableSessions[key] = sessions;
+  saveTimetableSessions();
 
-    sessionForm.reset();
-    sessionForm.hidden = true;
-    addSessionButton.hidden = false;
+  resetSessionForm();
+  renderSessions();
+});
+  
 
     renderSessions();
   });
