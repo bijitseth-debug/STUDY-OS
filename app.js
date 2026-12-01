@@ -665,7 +665,7 @@ function openTimetable() {
         </div>
       </div>
     </div>
-  
+      `;
 
   mainContent.appendChild(section);
 
