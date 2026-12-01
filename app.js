@@ -755,6 +755,7 @@ function openTimetable() {
     nextWeekStart.setDate(nextWeekStart.getDate() + 7);
 
     nextButton.disabled = nextWeekStart > lastDate;
+    renderSessions();
   }
 
   previousButton.addEventListener("click", () => {
