@@ -54,6 +54,21 @@ if ("serviceWorker" in navigator) {
 
 const subjectsButton = document.getElementById("subjectsBtn");
 const mainContent = document.getElementById("mainContent");
+// Load subject count immediately when the app opens
+function updateDashboardSubjectCount() {
+  try {
+    const savedSubjects = JSON.parse(
+      localStorage.getItem("studyOS-subjects") || "[]"
+    );
+
+    document.getElementById("subjectCount").textContent =
+      savedSubjects.length;
+  } catch (error) {
+    document.getElementById("subjectCount").textContent = "0";
+  }
+}
+
+updateDashboardSubjectCount();
 
 subjectsButton.addEventListener("click", openSubjects);
 
