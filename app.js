@@ -54,6 +54,32 @@ if ("serviceWorker" in navigator) {
 
 const subjectsButton = document.getElementById("subjectsBtn");
 const mainContent = document.getElementById("mainContent");
+// FLOATING SCROLL-TO-TOP BUTTON
+const scrollTopButton = document.createElement("button");
+
+scrollTopButton.id = "scrollTopButton";
+scrollTopButton.type = "button";
+scrollTopButton.textContent = "↑";
+scrollTopButton.setAttribute("aria-label", "Scroll to top");
+
+document.body.appendChild(scrollTopButton);
+
+scrollTopButton.addEventListener("click", () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+
+function updateScrollButton() {
+  scrollTopButton.classList.toggle(
+    "visible",
+    window.scrollY > 250
+  );
+}
+
+window.addEventListener("scroll", updateScrollButton);
+updateScrollButton();
 // Load subject count immediately when the app opens
 function updateDashboardSubjectCount() {
   try {
@@ -76,20 +102,10 @@ function openSubjects() {
   let section = document.getElementById("subjectsSection");
 
   if (section) {
-  const sectionPosition = section.getBoundingClientRect().top;
-
-  if (sectionPosition < window.innerHeight / 2) {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  } else {
-    section.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
   return;
   }
 
