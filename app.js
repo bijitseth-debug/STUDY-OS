@@ -602,7 +602,62 @@ function openTimetable() {
         <span id="selectedDayLabel"></span>
       </div>
 
+      <button
+        type="button"
+        id="addSessionToggle"
+        class="add-session-toggle">
+        + Add Study Session
+      </button>
+
+      <form id="sessionForm" class="session-form" hidden>
+        <h4 id="sessionFormTitle">New Study Session</h4>
+
+        <label for="sessionSubject">Subject</label>
+        <select id="sessionSubject" required>
+          <option value="">Choose a subject</option>
+        </select>
+
+        <label for="sessionTitle">Session Title</label>
+        <input
+          type="text"
+          id="sessionTitle"
+          placeholder="e.g. Chapter 3 Revision"
+          maxlength="100"
+          required
+        />
+
+        <div class="session-time-fields">
+          <div>
+            <label for="sessionStart">Start Time</label>
+            <input type="time" id="sessionStart" required />
+          </div>
+
+          <div>
+            <label for="sessionEnd">End Time</label>
+            <input type="time" id="sessionEnd" required />
+          </div>
+        </div>
+
+        <label for="sessionNotes">Notes (Optional)</label>
+        <textarea
+          id="sessionNotes"
+          placeholder="What do you plan to study?"
+          maxlength="300"
+          rows="3"
+        ></textarea>
+
+        <div class="session-form-actions">
+          <button type="submit" id="saveSessionButton">
+            Save Session
+          </button>
+          <button type="button" id="cancelSessionButton">
+            Cancel
+          </button>
+        </div>
+      </form>
+
       <div id="timetableSessions" class="timetable-sessions">
+      
         <div class="timetable-empty">
           <span class="timetable-empty-icon">◷</span>
           <h4>No sessions planned</h4>
@@ -610,7 +665,7 @@ function openTimetable() {
         </div>
       </div>
     </div>
-  `;
+  
 
   mainContent.appendChild(section);
 
