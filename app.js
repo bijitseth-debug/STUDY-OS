@@ -902,7 +902,7 @@ function renderSessions() {
   });
 }
   ;
-  }
+  
 
   addSessionButton.addEventListener("click", () => {
     const subjects = JSON.parse(
