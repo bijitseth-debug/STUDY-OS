@@ -842,7 +842,7 @@ function renderSessions() {
 
     editButton.addEventListener("click", () => {
       editingSessionId = session.id;
-
+      editingSessionDateKey = key;
       loadSessionSubjects();
 
       subjectSelect.value = session.subject;
@@ -1020,10 +1020,6 @@ sessionForm.addEventListener("submit", event => {
   resetSessionForm();
   renderSessions();
 });
-  
-
-    renderSessions();
-  });
 
   renderSessions();
   
