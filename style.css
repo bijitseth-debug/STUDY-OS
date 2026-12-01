@@ -999,3 +999,13 @@ body.light .timetable-range span {
   outline: 3px solid rgba(130, 150, 255, 0.5);
   outline-offset: 3px;
 }
+/* REMOVE UNWANTED MOBILE TAP FLASH */
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
+}
