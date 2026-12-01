@@ -76,8 +76,21 @@ function openSubjects() {
   let section = document.getElementById("subjectsSection");
 
   if (section) {
-    section.scrollIntoView({ behavior: "smooth" });
-    return;
+  const sectionPosition = section.getBoundingClientRect().top;
+
+  if (sectionPosition < window.innerHeight / 2) {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  } else {
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  return;
   }
 
   section = document.createElement("section");
