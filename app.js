@@ -901,7 +901,6 @@ function renderSessions() {
     container.appendChild(card);
   });
 }
-  ;
   
 
   addSessionButton.addEventListener("click", () => {
