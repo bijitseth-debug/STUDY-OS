@@ -782,6 +782,7 @@ function openTimetable() {
   const sessionForm = document.getElementById("sessionForm");
   const cancelSessionButton = document.getElementById("cancelSessionButton");
   const subjectSelect = document.getElementById("sessionSubject");
+  let editingSessionId = null;
 
   let timetableSessions = {};
 
@@ -800,49 +801,107 @@ function openTimetable() {
     );
   }
 
-  function renderSessions() {
-    const container = document.getElementById("timetableSessions");
-    container.replaceChildren();
+function renderSessions() {
+  const container = document.getElementById("timetableSessions");
+  container.replaceChildren();
 
-    const sessions = timetableSessions[dateKey(selectedDate)] || [];
+  const key = dateKey(selectedDate);
+  const sessions = timetableSessions[key] || [];
 
-    if (sessions.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "timetable-empty";
-      empty.innerHTML = `
-        <span class="timetable-empty-icon">◷</span>
-        <h4>No sessions planned</h4>
-        <p>Your time slots for this date will appear here.</p>
-      `;
-      container.appendChild(empty);
-      return;
-    }
+  if (sessions.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "timetable-empty";
+    empty.innerHTML = `
+      <span class="timetable-empty-icon">◷</span>
+      <h4>No sessions planned</h4>
+      <p>Your time slots for this date will appear here.</p>
+    `;
+    container.appendChild(empty);
+    return;
+  }
 
-    sessions.sort((a, b) => a.start.localeCompare(b.start));
+  sessions.sort((a, b) => a.start.localeCompare(b.start));
 
-    sessions.forEach(session => {
-      const card = document.createElement("div");
-      card.className = "session-card";
+  sessions.forEach(session => {
+    const card = document.createElement("div");
+    card.className = "session-card";
 
-      const title = document.createElement("h4");
-      title.textContent = session.title;
+    const header = document.createElement("div");
+    header.className = "session-card-header";
 
-      const time = document.createElement("p");
-      time.textContent = `${session.start} – ${session.end}`;
+    const title = document.createElement("h4");
+    title.textContent = session.title;
 
-      const subject = document.createElement("p");
-      subject.textContent = session.subject;
+    const actions = document.createElement("div");
+    actions.className = "session-card-actions";
 
-      card.append(title, time, subject);
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "session-edit-btn";
+    editButton.textContent = "Edit";
 
-      if (session.notes) {
-        const notes = document.createElement("p");
-        notes.textContent = session.notes;
-        card.appendChild(notes);
+    editButton.addEventListener("click", () => {
+      editingSessionId = session.id;
+
+      loadSessionSubjects();
+
+      subjectSelect.value = session.subject;
+      document.getElementById("sessionTitle").value = session.title;
+      document.getElementById("sessionStart").value = session.start;
+      document.getElementById("sessionEnd").value = session.end;
+      document.getElementById("sessionNotes").value = session.notes || "";
+
+      document.getElementById("sessionFormTitle").textContent =
+        "Edit Study Session";
+
+      document.getElementById("saveSessionButton").textContent =
+        "Update Session";
+
+      sessionForm.hidden = false;
+      addSessionButton.hidden = true;
+
+      sessionForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "session-delete-btn";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      if (!confirm("Are you sure you want to delete this study session?")) {
+        return;
       }
 
-      container.appendChild(card);
+      timetableSessions[key] = timetableSessions[key].filter(
+        item => item.id !== session.id
+      );
+
+      saveTimetableSessions();
+      renderSessions();
     });
+
+    actions.append(editButton, deleteButton);
+    header.append(title, actions);
+
+    const time = document.createElement("p");
+    time.textContent = `${session.start} – ${session.end}`;
+
+    const subject = document.createElement("p");
+    subject.textContent = session.subject;
+
+    card.append(header, time, subject);
+
+    if (session.notes) {
+      const notes = document.createElement("p");
+      notes.textContent = session.notes;
+      card.appendChild(notes);
+    }
+
+    container.appendChild(card);
+  });
+}
+  ;
   }
 
   addSessionButton.addEventListener("click", () => {
