@@ -960,3 +960,42 @@ body.light .timetable-range span {
     height: 46px;
   }
 }
+/* ADD STUDY SESSION BUTTON */
+
+.add-session-toggle {
+  width: 100%;
+  padding: 15px 18px;
+  margin: 18px 0;
+
+  border: 1px solid rgba(130, 150, 255, 0.3);
+  border-radius: 14px;
+
+  background: linear-gradient(135deg, #557cf5, #8058df);
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+
+  cursor: pointer;
+  box-shadow: 0 7px 18px rgba(85, 124, 245, 0.22);
+
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease,
+              filter 0.25s ease;
+}
+
+.add-session-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(85, 124, 245, 0.32);
+  filter: brightness(1.08);
+}
+
+.add-session-toggle:active {
+  transform: scale(0.98);
+}
+
+.add-session-toggle:focus-visible {
+  outline: 3px solid rgba(130, 150, 255, 0.5);
+  outline-offset: 3px;
+}
