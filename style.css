@@ -1181,3 +1181,76 @@ button:focus:not(:focus-visible) {
   }
 }
 
+/* SESSION CARD HEADER AND ACTIONS */
+
+.session-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.session-card-header h4 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-bottom: 9px;
+}
+
+.session-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-bottom: 9px;
+}
+
+.session-card-actions button {
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* EDIT BUTTON */
+
+.session-edit-btn {
+  background: rgba(85, 124, 245, 0.12);
+  color: #6f96ff;
+  border: 1px solid rgba(85, 124, 245, 0.3);
+}
+
+/* DELETE BUTTON */
+
+.session-delete-btn {
+  background: rgba(224, 82, 82, 0.1);
+  color: #ed7777;
+  border: 1px solid rgba(224, 82, 82, 0.3);
+}
+
+/* BUTTON INTERACTION */
+
+.session-card-actions button:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+  .session-card-header {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .session-card-actions {
+    gap: 6px;
+  }
+
+  .session-card-actions button {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+}
