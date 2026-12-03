@@ -865,6 +865,368 @@ function openAssignments() {
   section.scrollIntoView({ behavior: "smooth" });
 }
 
+
+/* =================================
+   STUDY OS — FOCUS MODE TIMER
+================================= */
+
+const focusButton = document.getElementById("focusBtn");
+
+let focusInterval = null;
+let focusEndTime = null;
+let focusRemaining = 0;
+let focusDuration = 0;
+let focusRunning = false;
+let focusStartedAt = null;
+let focusLastQuote = -1;
+
+const focusQuotes = [
+  "Small progress is still progress.",
+  "Focus on the task, not the clock.",
+  "Your future is built by what you do today.",
+  "One step at a time. Keep going.",
+  "Discipline creates freedom.",
+  "Stay consistent. Results will follow.",
+  "You are closer than you think.",
+  "Give this moment your full attention.",
+  "Make this session count.",
+  "The work you do today matters."
+];
+
+focusButton.addEventListener("click", openFocusMode);
+
+function openFocusMode() {
+  let section = document.getElementById("focusSection");
+
+  if (section) {
+    section.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  section = document.createElement("section");
+  section.id = "focusSection";
+  section.className = "focus-section";
+
+  section.innerHTML = `
+    <div class="focus-header">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+        <h2>Focus Mode</h2>
+        <p>Set your time. Remove distractions. Get started.</p>
+      </div>
+    </div>
+
+    <div class="focus-setup">
+      <h3>Set your focus duration</h3>
+
+      <div class="focus-time-inputs">
+        <div>
+          <label for="focusHours">Hours</label>
+          <input id="focusHours" type="number"
+            min="0" max="99" value="0">
+        </div>
+
+        <div>
+          <label for="focusMinutes">Minutes</label>
+          <input id="focusMinutes" type="number"
+            min="0" max="59" value="25">
+        </div>
+      </div>
+
+      <p class="focus-hint">
+        Choose any duration that works for your study session.
+      </p>
+
+      <button type="button" id="startFocusButton">
+        Start Focus Session
+      </button>
+    </div>
+  `;
+
+  mainContent.appendChild(section);
+
+  const hoursInput = document.getElementById("focusHours");
+  const minutesInput = document.getElementById("focusMinutes");
+
+  document.getElementById("startFocusButton")
+    .addEventListener("click", () => {
+      const hours = Number(hoursInput.value);
+      const minutes = Number(minutesInput.value);
+
+      if (
+        !Number.isInteger(hours) ||
+        !Number.isInteger(minutes) ||
+        hours < 0 || hours > 99 ||
+        minutes < 0 || minutes > 59
+      ) {
+        alert("Enter valid hours and minutes.");
+        return;
+      }
+
+      const totalSeconds = (hours * 3600) + (minutes * 60);
+
+      if (totalSeconds <= 0) {
+        alert("Please choose a duration greater than zero.");
+        return;
+      }
+
+      startFocusTimer(totalSeconds);
+    });
+
+  section.scrollIntoView({ behavior: "smooth" });
+}
+
+function createFocusDisplay() {
+  if (document.getElementById("focusOverlay")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "focusOverlay";
+  overlay.className = "focus-overlay";
+
+  overlay.innerHTML = `
+    <button type="button" id="minimiseFocus"
+      class="focus-minimise" aria-label="Minimise timer">
+      ↓
+    </button>
+
+    <div class="focus-screen-content">
+      <p class="focus-screen-label">FOCUS SESSION</p>
+
+      <div id="focusCountdown" class="focus-countdown">
+        00:25:00
+      </div>
+
+      <p id="focusQuote" class="focus-quote">
+        Small progress is still progress.
+      </p>
+
+      <p id="focusStatus" class="focus-status">
+        Stay focused.
+      </p>
+
+      <div class="focus-controls">
+        <button type="button" id="pauseFocus">
+          Pause
+        </button>
+
+        <button type="button" id="resetFocus">
+          Reset
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const mini = document.createElement("button");
+  mini.type = "button";
+  mini.id = "miniFocusTimer";
+  mini.className = "mini-focus-timer";
+  mini.innerHTML = `
+    <span id="miniFocusCountdown">00:25:00</span>
+    <span class="mini-focus-expand">↗</span>
+  `;
+
+  document.body.appendChild(mini);
+
+  document.getElementById("minimiseFocus")
+    .addEventListener("click", minimiseFocusTimer);
+
+  document.getElementById("miniFocusTimer")
+    .addEventListener("click", expandFocusTimer);
+
+  document.getElementById("pauseFocus")
+    .addEventListener("click", toggleFocusPause);
+
+  document.getElementById("resetFocus")
+    .addEventListener("click", resetFocusTimer);
+}
+
+function formatFocusTime(seconds) {
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const secs = safeSeconds % 60;
+
+  return [
+    String(hours).padStart(2, "0"),
+    String(minutes).padStart(2, "0"),
+    String(secs).padStart(2, "0")
+  ].join(":");
+}
+
+function saveFocusState() {
+  localStorage.setItem("studyOS-focus", JSON.stringify({
+    duration: focusDuration,
+    remaining: focusRemaining,
+    endTime: focusEndTime,
+    running: focusRunning,
+    quoteIndex: focusLastQuote
+  }));
+}
+
+function startFocusTimer(seconds) {
+  clearInterval(focusInterval);
+
+  focusDuration = seconds;
+  focusRemaining = seconds;
+  focusRunning = true;
+  focusEndTime = Date.now() + seconds * 1000;
+  focusLastQuote = 0;
+
+  createFocusDisplay();
+  showFocusOverlay();
+  updateFocusDisplay();
+
+  saveFocusState();
+
+  focusInterval = setInterval(updateFocusTimer, 250);
+}
+
+function updateFocusTimer() {
+  if (!focusRunning || !focusEndTime) return;
+
+  focusRemaining = Math.max(
+    0,
+    Math.ceil((focusEndTime - Date.now()) / 1000)
+  );
+
+  updateFocusDisplay();
+  saveFocusState();
+
+  if (focusRemaining <= 0) {
+    finishFocusTimer();
+  }
+}
+
+function updateFocusDisplay() {
+  const formatted = formatFocusTime(focusRemaining);
+
+  const countdown = document.getElementById("focusCountdown");
+  const miniCountdown = document.getElementById("miniFocusCountdown");
+
+  if (countdown) countdown.textContent = formatted;
+  if (miniCountdown) miniCountdown.textContent = formatted;
+
+  const pauseButton = document.getElementById("pauseFocus");
+  if (pauseButton) {
+    pauseButton.textContent = focusRunning ? "Pause" : "Resume";
+  }
+
+  const status = document.getElementById("focusStatus");
+
+  if (status) {
+    status.textContent = focusRunning
+      ? "Stay focused."
+      : "Session paused.";
+  }
+
+  if (focusRunning) {
+    const elapsed = focusDuration - focusRemaining;
+    const quoteIndex = Math.floor(elapsed / 300);
+
+    if (
+      quoteIndex > focusLastQuote &&
+      quoteIndex < focusQuotes.length
+    ) {
+      focusLastQuote = quoteIndex;
+
+      const quote = document.getElementById("focusQuote");
+      if (quote) {
+        quote.textContent = focusQuotes[
+          quoteIndex % focusQuotes.length
+        ];
+      }
+    }
+  }
+}
+
+function showFocusOverlay() {
+  document.getElementById("focusOverlay")
+    ?.classList.add("active");
+
+  document.getElementById("miniFocusTimer")
+    ?.classList.remove("visible");
+
+  document.body.classList.add("focus-active");
+}
+
+function minimiseFocusTimer() {
+  document.getElementById("focusOverlay")
+    ?.classList.remove("active");
+
+  document.getElementById("miniFocusTimer")
+    ?.classList.add("visible");
+
+  document.body.classList.remove("focus-active");
+}
+
+function expandFocusTimer() {
+  showFocusOverlay();
+}
+
+function toggleFocusPause() {
+  if (focusRunning) {
+    focusRemaining = Math.max(
+      0,
+      Math.ceil((focusEndTime - Date.now()) / 1000)
+    );
+
+    focusRunning = false;
+    focusEndTime = null;
+    clearInterval(focusInterval);
+
+    if (focusRemaining <= 0) {
+      finishFocusTimer();
+      return;
+    }
+  } else {
+    focusRunning = true;
+    focusEndTime = Date.now() + focusRemaining * 1000;
+
+    clearInterval(focusInterval);
+    focusInterval = setInterval(updateFocusTimer, 250);
+  }
+
+  updateFocusDisplay();
+  saveFocusState();
+}
+
+function resetFocusTimer() {
+  clearInterval(focusInterval);
+
+  focusRemaining = focusDuration;
+  focusRunning = false;
+  focusEndTime = null;
+  focusLastQuote = 0;
+
+  updateFocusDisplay();
+  saveFocusState();
+}
+
+function finishFocusTimer() {
+  clearInterval(focusInterval);
+
+  focusRemaining = 0;
+  focusRunning = false;
+  focusEndTime = null;
+
+  updateFocusDisplay();
+  saveFocusState();
+
+  const status = document.getElementById("focusStatus");
+
+  if (status) {
+    status.textContent = "Focus session completed!";
+  }
+
+  const pauseButton = document.getElementById("pauseFocus");
+  if (pauseButton) {
+    pauseButton.disabled = true;
+  }
+}
+
 /* =================================
    STUDY OS — TIMETABLE FOUNDATION
 ================================= */
