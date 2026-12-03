@@ -1205,7 +1205,31 @@ function resetFocusTimer() {
 function finishFocusTimer() {
   clearInterval(focusInterval);
 
-  function endFocusSession() {
+  
+function finishFocusTimer() {
+  clearInterval(focusInterval);
+
+  focusRemaining = 0;
+  focusRunning = false;
+  focusEndTime = null;
+
+  updateFocusDisplay();
+  saveFocusState();
+
+  const status = document.getElementById("focusStatus");
+
+  if (status) {
+    status.textContent = "Focus session completed!";
+  }
+
+  const pauseButton = document.getElementById("pauseFocus");
+
+  if (pauseButton) {
+    pauseButton.disabled = true;
+  }
+}
+
+function endFocusSession() {
   const confirmEnd = confirm(
     "Are you sure you want to end this focus session?"
   );
@@ -1226,7 +1250,8 @@ function finishFocusTimer() {
   document.getElementById("miniFocusTimer")?.remove();
 
   document.body.classList.remove("focus-active");
-  }
+}
+  
   focusRemaining = 0;
   focusRunning = false;
   focusEndTime = null;
