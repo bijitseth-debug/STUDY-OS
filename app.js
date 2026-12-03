@@ -96,6 +96,25 @@ function updateDashboardSubjectCount() {
 
 updateDashboardSubjectCount();
 
+function updateDashboardTaskCount() {
+  try {
+    const savedAssignments = JSON.parse(
+      localStorage.getItem("studyOS-assignments") || "[]"
+    );
+
+    const pending = Array.isArray(savedAssignments)
+      ? savedAssignments.filter(item => !item.completed).length
+      : 0;
+
+    document.getElementById("taskCount").textContent = pending;
+  } catch (error) {
+    document.getElementById("taskCount").textContent = "0";
+  }
+}
+
+updateDashboardTaskCount();
+
+
 subjectsButton.addEventListener("click", openSubjects);
 
 function openSubjects() {
