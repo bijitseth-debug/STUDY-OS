@@ -519,6 +519,334 @@ function openSubjects() {
 }
 
 /* =================================
+   STUDY OS — ASSIGNMENTS
+================================= */
+
+const assignmentsButton = document.getElementById("assignmentsBtn");
+
+assignmentsButton.addEventListener("click", openAssignments);
+
+function openAssignments() {
+  let section = document.getElementById("assignmentsSection");
+
+  if (section) {
+    section.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  section = document.createElement("section");
+  section.id = "assignmentsSection";
+  section.className = "assignments-section";
+
+  section.innerHTML = `
+    <div class="assignments-header">
+      <div>
+        <p class="eyebrow">STAY ON TOP OF YOUR WORK</p>
+        <h2>My Assignments</h2>
+        <p>Keep track of what needs to get done.</p>
+      </div>
+      <div class="assignments-total">
+        <strong id="assignmentsPendingCount">0</strong>
+        <span>Pending</span>
+      </div>
+    </div>
+
+    <div class="assignment-form-card">
+      <h3 id="assignmentFormTitle">Add New Assignment</h3>
+
+      <form id="assignmentForm">
+        <label for="assignmentTitle">Assignment Title</label>
+        <input
+          id="assignmentTitle"
+          type="text"
+          placeholder="e.g. Complete Accounts Chapter 5"
+          maxlength="100"
+          required
+        >
+
+        <label for="assignmentSubject">Subject</label>
+        <select id="assignmentSubject" required>
+          <option value="">Choose a subject</option>
+        </select>
+
+        <label for="assignmentDueDate">Due Date</label>
+        <input id="assignmentDueDate" type="date" required>
+
+        <label for="assignmentDescription">
+          Description (Optional)
+        </label>
+        <textarea
+          id="assignmentDescription"
+          placeholder="Add assignment details..."
+          maxlength="500"
+          rows="3"
+        ></textarea>
+
+        <div class="assignment-form-actions">
+          <button type="submit" id="saveAssignmentButton">
+            Add Assignment
+          </button>
+          <button type="button" id="cancelAssignmentButton" hidden>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="assignments-toolbar">
+      <h3>Your Assignments</h3>
+    </div>
+
+    <div id="assignmentList" class="assignment-list"></div>
+  `;
+
+  mainContent.appendChild(section);
+
+  const form = document.getElementById("assignmentForm");
+  const titleInput = document.getElementById("assignmentTitle");
+  const subjectInput = document.getElementById("assignmentSubject");
+  const dateInput = document.getElementById("assignmentDueDate");
+  const descriptionInput = document.getElementById("assignmentDescription");
+  const saveButton = document.getElementById("saveAssignmentButton");
+  const cancelButton = document.getElementById("cancelAssignmentButton");
+  const formTitle = document.getElementById("assignmentFormTitle");
+  const list = document.getElementById("assignmentList");
+  const pendingCount = document.getElementById("assignmentsPendingCount");
+
+  let assignments = [];
+
+  try {
+    assignments = JSON.parse(
+      localStorage.getItem("studyOS-assignments") || "[]"
+    );
+
+    if (!Array.isArray(assignments)) assignments = [];
+  } catch (error) {
+    assignments = [];
+  }
+
+  let editingAssignmentId = null;
+
+  function loadAssignmentSubjects() {
+    const subjects = JSON.parse(
+      localStorage.getItem("studyOS-subjects") || "[]"
+    );
+
+    subjectInput.replaceChildren();
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Choose a subject";
+    subjectInput.appendChild(defaultOption);
+
+    subjects.forEach(subject => {
+      const option = document.createElement("option");
+      option.value = subject.id;
+      option.textContent = subject.name;
+      subjectInput.appendChild(option);
+    });
+  }
+
+  function saveAssignments() {
+    localStorage.setItem(
+      "studyOS-assignments",
+      JSON.stringify(assignments)
+    );
+
+    const pending = assignments.filter(
+      assignment => !assignment.completed
+    ).length;
+
+    pendingCount.textContent = pending;
+    document.getElementById("taskCount").textContent = pending;
+  }
+
+  function resetAssignmentForm() {
+    form.reset();
+    editingAssignmentId = null;
+    formTitle.textContent = "Add New Assignment";
+    saveButton.textContent = "Add Assignment";
+    cancelButton.hidden = true;
+  }
+
+  function renderAssignments() {
+    list.replaceChildren();
+
+    const pending = assignments.filter(
+      assignment => !assignment.completed
+    ).length;
+
+    pendingCount.textContent = pending;
+
+    assignments.sort((a, b) =>
+      a.dueDate.localeCompare(b.dueDate)
+    );
+
+    assignments.forEach(assignment => {
+      const card = document.createElement("article");
+      card.className = assignment.completed
+        ? "assignment-card assignment-completed"
+        : "assignment-card";
+
+      const heading = document.createElement("div");
+      heading.className = "assignment-card-header";
+
+      const title = document.createElement("h4");
+      title.textContent = assignment.title;
+
+      const status = document.createElement("span");
+      status.className = "assignment-status";
+      status.textContent = assignment.completed
+        ? "Completed"
+        : "Pending";
+
+      heading.append(title, status);
+
+      const subject = document.createElement("p");
+      subject.className = "assignment-subject";
+      subject.textContent = assignment.subjectName;
+
+      const dueDate = document.createElement("p");
+      dueDate.className = "assignment-due-date";
+
+      const date = new Date(assignment.dueDate + "T00:00:00");
+      dueDate.textContent = "Due: " + date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      card.append(heading, subject, dueDate);
+
+      if (assignment.description) {
+        const description = document.createElement("p");
+        description.className = "assignment-description";
+        description.textContent = assignment.description;
+        card.appendChild(description);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "assignment-actions";
+
+      const completeButton = document.createElement("button");
+      completeButton.type = "button";
+      completeButton.textContent = assignment.completed
+        ? "Undo"
+        : "Mark Complete";
+
+      completeButton.className = "assignment-complete-btn";
+
+      completeButton.addEventListener("click", () => {
+        assignment.completed = !assignment.completed;
+        saveAssignments();
+        renderAssignments();
+      });
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.textContent = "Edit";
+      editButton.className = "assignment-edit-btn";
+
+      editButton.addEventListener("click", () => {
+        editingAssignmentId = assignment.id;
+
+        titleInput.value = assignment.title;
+        subjectInput.value = assignment.subjectId;
+        dateInput.value = assignment.dueDate;
+        descriptionInput.value = assignment.description || "";
+
+        formTitle.textContent = "Edit Assignment";
+        saveButton.textContent = "Save Changes";
+        cancelButton.hidden = false;
+
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete";
+      deleteButton.className = "assignment-delete-btn";
+
+      deleteButton.addEventListener("click", () => {
+        if (!confirm("Delete this assignment?")) return;
+
+        assignments = assignments.filter(
+          item => item.id !== assignment.id
+        );
+
+        saveAssignments();
+        renderAssignments();
+      });
+
+      actions.append(completeButton, editButton, deleteButton);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+
+    if (assignments.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "assignments-empty";
+      empty.textContent = "No assignments yet. Add your first assignment above.";
+      list.appendChild(empty);
+    }
+
+    saveAssignments();
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const title = titleInput.value.trim();
+    const subjectId = subjectInput.value;
+    const subjectName = subjectInput.options[
+      subjectInput.selectedIndex
+    ].textContent;
+    const dueDate = dateInput.value;
+    const description = descriptionInput.value.trim();
+
+    if (!title || !subjectId || !dueDate) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    if (editingAssignmentId) {
+      const assignment = assignments.find(
+        item => item.id === editingAssignmentId
+      );
+
+      if (!assignment) return;
+
+      assignment.title = title;
+      assignment.subjectId = subjectId;
+      assignment.subjectName = subjectName;
+      assignment.dueDate = dueDate;
+      assignment.description = description;
+    } else {
+      assignments.push({
+        id: "assignment-" + Date.now(),
+        title,
+        subjectId,
+        subjectName,
+        dueDate,
+        description,
+        completed: false
+      });
+    }
+
+    resetAssignmentForm();
+    saveAssignments();
+    renderAssignments();
+  });
+
+  cancelButton.addEventListener("click", resetAssignmentForm);
+
+  loadAssignmentSubjects();
+  renderAssignments();
+
+  section.scrollIntoView({ behavior: "smooth" });
+}
+
+/* =================================
    STUDY OS — TIMETABLE FOUNDATION
 ================================= */
 
