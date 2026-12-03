@@ -1035,6 +1035,8 @@ function createFocusDisplay() {
 
   document.getElementById("resetFocus")
     .addEventListener("click", resetFocusTimer);
+  document.getElementById("endFocus")
+  .addEventListener("click", endFocusSession);
 }
 
 function formatFocusTime(seconds) {
