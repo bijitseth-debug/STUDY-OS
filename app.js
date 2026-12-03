@@ -1205,6 +1205,28 @@ function resetFocusTimer() {
 function finishFocusTimer() {
   clearInterval(focusInterval);
 
+  function endFocusSession() {
+  const confirmEnd = confirm(
+    "Are you sure you want to end this focus session?"
+  );
+
+  if (!confirmEnd) return;
+
+  clearInterval(focusInterval);
+
+  focusRunning = false;
+  focusEndTime = null;
+  focusRemaining = 0;
+  focusDuration = 0;
+  focusLastQuote = 0;
+
+  localStorage.removeItem("studyOS-focus");
+
+  document.getElementById("focusOverlay")?.remove();
+  document.getElementById("miniFocusTimer")?.remove();
+
+  document.body.classList.remove("focus-active");
+  }
   focusRemaining = 0;
   focusRunning = false;
   focusEndTime = null;
