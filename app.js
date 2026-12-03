@@ -1202,10 +1202,7 @@ function resetFocusTimer() {
   saveFocusState();
 }
 
-function finishFocusTimer() {
-  clearInterval(focusInterval);
 
-  
 function finishFocusTimer() {
   clearInterval(focusInterval);
 
@@ -1251,25 +1248,7 @@ function endFocusSession() {
 
   document.body.classList.remove("focus-active");
 }
-  
-  focusRemaining = 0;
-  focusRunning = false;
-  focusEndTime = null;
 
-  updateFocusDisplay();
-  saveFocusState();
-
-  const status = document.getElementById("focusStatus");
-
-  if (status) {
-    status.textContent = "Focus session completed!";
-  }
-
-  const pauseButton = document.getElementById("pauseFocus");
-  if (pauseButton) {
-    pauseButton.disabled = true;
-  }
-}
 
 /* =================================
    STUDY OS — TIMETABLE FOUNDATION
