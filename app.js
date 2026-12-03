@@ -1003,16 +1003,11 @@ function createFocusDisplay() {
       <p id="focusStatus" class="focus-status">
         Stay focused.
       </p>
-
-      <div class="focus-controls">
-        <button type="button" id="pauseFocus">
-          Pause
-        </button>
-
-        <button type="button" id="resetFocus">
-          Reset
-        </button>
-      </div>
+<div class="focus-controls">
+  <button type="button" id="pauseFocus">Pause</button>
+  <button type="button" id="resetFocus">Reset</button>
+  <button type="button" id="endFocus">End Session</button>
+</div>
     </div>
   `;
 
