@@ -1760,6 +1760,7 @@ sessionForm.addEventListener("submit", event => {
   section.scrollIntoView({ behavior: "smooth" });
 }
 
+
 /* ==============================
    STUDY OS — NOTES MODULE
 ================================= */
@@ -1772,10 +1773,7 @@ function openNotes() {
   let section = document.getElementById("notesSection");
 
   if (section) {
-    section.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
 
@@ -1796,56 +1794,101 @@ function openNotes() {
       </div>
     </div>
 
-    <div class="notes-toolbar">
-      <h3>Your Folders</h3>
-      <button id="addNotesFolder">+ New Folder</button>
-    </div>
-
-    <div id="notesFolderGrid" class="notes-folder-grid"></div>
+    <div id="notesView"></div>
   `;
 
   mainContent.appendChild(section);
 
-  const folderGrid = document.getElementById("notesFolderGrid");
-  const addFolderButton = document.getElementById("addNotesFolder");
+  const notesView = document.getElementById("notesView");
 
   let folders = [];
+  let notes = [];
 
   try {
     folders = JSON.parse(
       localStorage.getItem("studyOS-note-folders") || "[]"
     );
 
+    notes = JSON.parse(
+      localStorage.getItem("studyOS-notes") || "[]"
+    );
+
     if (!Array.isArray(folders)) folders = [];
+    if (!Array.isArray(notes)) notes = [];
   } catch (error) {
     folders = [];
+    notes = [];
   }
 
   function saveFolders() {
-    localStorage.setItem(
-      "studyOS-note-folders",
-      JSON.stringify(folders)
-    );
+    try {
+      localStorage.setItem(
+        "studyOS-note-folders",
+        JSON.stringify(folders)
+      );
+      return true;
+    } catch (error) {
+      alert("Could not save folders. Check available storage.");
+      return false;
+    }
+  }
+
+  function saveNotes() {
+    try {
+      localStorage.setItem(
+        "studyOS-notes",
+        JSON.stringify(notes)
+      );
+      return true;
+    } catch (error) {
+      alert("Could not save notes. Check available storage.");
+      return false;
+    }
+  }
+
+  function createButton(text, className, action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.className = className;
+    button.addEventListener("click", action);
+    return button;
   }
 
   function renderFolders() {
-    folderGrid.replaceChildren();
+    notesView.replaceChildren();
 
     document.getElementById("notesFolderCount").textContent =
       folders.length;
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "notes-toolbar";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Your Folders";
+
+    const addButton = createButton(
+      "+ New Folder",
+      "notes-primary-btn",
+      addFolder
+    );
+
+    toolbar.append(heading, addButton);
+
+    const grid = document.createElement("div");
+    grid.className = "notes-folder-grid";
 
     if (folders.length === 0) {
       const empty = document.createElement("div");
       empty.className = "notes-empty";
       empty.textContent =
         "No folders yet. Create your first subject folder.";
-      folderGrid.appendChild(empty);
-      return;
+      grid.appendChild(empty);
     }
 
     folders.forEach(folder => {
       const card = document.createElement("article");
-      card.className = "notes-folder-card";
+      card.className = "notes-folder-card notes-folder-clickable";
 
       const icon = document.createElement("div");
       icon.className = "notes-folder-icon";
@@ -1855,16 +1898,26 @@ function openNotes() {
       name.textContent = folder.name;
 
       const count = document.createElement("p");
-      count.textContent = "Open folder to view notes";
+      const folderNoteCount = notes.filter(
+        note => note.folderId === folder.id
+      ).length;
+
+      count.textContent =
+        folderNoteCount + (folderNoteCount === 1 ? " note" : " notes");
 
       const actions = document.createElement("div");
       actions.className = "notes-folder-actions";
 
-      const editButton = document.createElement("button");
-      editButton.textContent = "Rename";
-      editButton.type = "button";
+      const renameButton = createButton(
+        "Rename",
+        "",
+        event => {}
+      );
 
-      editButton.addEventListener("click", () => {
+      // Replace the temporary handler with the rename action.
+      renameButton.addEventListener("click", event => {
+        event.stopPropagation();
+
         const updatedName = prompt(
           "Enter the new folder name:",
           folder.name
@@ -1872,44 +1925,76 @@ function openNotes() {
 
         if (!updatedName || !updatedName.trim()) return;
 
+        const cleanName = updatedName.trim();
+
         if (folders.some(item =>
           item.id !== folder.id &&
-          item.name.toLowerCase() === updatedName.trim().toLowerCase()
+          item.name.toLowerCase() === cleanName.toLowerCase()
         )) {
           alert("A folder with this name already exists.");
           return;
         }
 
-        folder.name = updatedName.trim();
-        saveFolders();
-        renderFolders();
+        folder.name = cleanName;
+
+        if (saveFolders()) renderFolders();
       });
 
-      const deleteButton = document.createElement("button");
-      deleteButton.textContent = "Delete";
-      deleteButton.type = "button";
+      const deleteButton = createButton(
+        "Delete",
+        "",
+        event => {
+          event.stopPropagation();
 
-      deleteButton.addEventListener("click", () => {
-        if (!confirm("Delete this folder?")) return;
+          if (!confirm(
+            "Delete this folder and all notes inside it?"
+          )) return;
 
-        folders = folders.filter(item => item.id !== folder.id);
-        saveFolders();
-        renderFolders();
-      });
+          const oldFolders = folders;
+          const oldNotes = notes;
 
-      actions.append(editButton, deleteButton);
+          folders = folders.filter(item => item.id !== folder.id);
+          notes = notes.filter(note => note.folderId !== folder.id);
+
+          if (!saveFolders()) {
+            folders = oldFolders;
+            notes = oldNotes;
+            return;
+          }
+
+          if (!saveNotes()) {
+            folders = oldFolders;
+            notes = oldNotes;
+            saveFolders();
+            return;
+          }
+
+          renderFolders();
+        }
+      );
+
+      actions.append(renameButton, deleteButton);
       card.append(icon, name, count, actions);
-      folderGrid.appendChild(card);
+
+      card.addEventListener("click", () => {
+        renderFolder(folder);
+      });
+
+      grid.appendChild(card);
     });
+
+    notesView.append(toolbar, grid);
   }
 
-  addFolderButton.addEventListener("click", () => {
+  function addFolder() {
     const folderName = prompt("Enter subject folder name:");
 
     if (!folderName || !folderName.trim()) return;
 
+    const cleanName = folderName.trim();
+
     if (folders.some(folder =>
-      folder.name.toLowerCase() === folderName.trim().toLowerCase()
+      folder.name.toLowerCase() === cleanName.toLowerCase()
     )) {
       alert("This folder already exists.");
       return;
@@ -1917,13 +2002,200 @@ function openNotes() {
 
     folders.push({
       id: "note-folder-" + Date.now(),
-      name: folderName.trim(),
+      name: cleanName,
       createdAt: new Date().toISOString()
     });
 
-    saveFolders();
+    if (!saveFolders()) {
+      folders.pop();
+      return;
+    }
+
     renderFolders();
-  });
+  }
+
+  function renderFolder(folder) {
+    notesView.replaceChildren();
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "notes-toolbar notes-folder-toolbar";
+
+    const backButton = createButton(
+      "← Back to folders",
+      "notes-back-btn",
+      renderFolders
+    );
+
+    const addButton = createButton(
+      "+ Add Note",
+      "notes-primary-btn",
+      () => renderEditor(folder, null)
+    );
+
+    toolbar.append(backButton, addButton);
+
+    const heading = document.createElement("h3");
+    heading.className = "notes-folder-heading";
+    heading.textContent = folder.name;
+
+    const list = document.createElement("div");
+    list.className = "notes-list";
+
+    const folderNotes = notes
+      .filter(note => note.folderId === folder.id)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+    if (folderNotes.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "notes-empty";
+      empty.textContent =
+        "This folder is empty. Tap + Add Note to create your first note.";
+      list.appendChild(empty);
+    }
+
+    folderNotes.forEach(note => {
+      const card = document.createElement("article");
+      card.className = "notes-note-card";
+
+      const title = document.createElement("h4");
+      title.textContent = note.title;
+
+      const preview = document.createElement("p");
+      preview.textContent =
+        note.content.trim().slice(0, 120) || "No text added yet.";
+
+      const date = document.createElement("small");
+      date.textContent =
+        "Updated " + new Date(note.updatedAt).toLocaleDateString();
+
+      const actions = document.createElement("div");
+      actions.className = "notes-folder-actions";
+
+      const editButton = createButton(
+        "Edit",
+        "",
+        () => renderEditor(folder, note)
+      );
+
+      const deleteButton = createButton(
+        "Delete",
+        "",
+        () => {
+          if (!confirm("Delete this note?")) return;
+
+          const oldNotes = notes;
+          notes = notes.filter(item => item.id !== note.id);
+
+          if (!saveNotes()) {
+            notes = oldNotes;
+            return;
+          }
+
+          renderFolder(folder);
+        }
+      );
+
+      actions.append(editButton, deleteButton);
+      card.append(title, preview, date, actions);
+      list.appendChild(card);
+    });
+
+    notesView.append(toolbar, heading, list);
+  }
+
+  function renderEditor(folder, existingNote) {
+    notesView.replaceChildren();
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "notes-toolbar";
+
+    const backButton = createButton(
+      "← Back to notes",
+      "notes-back-btn",
+      () => renderFolder(folder)
+    );
+
+    toolbar.appendChild(backButton);
+
+    const editor = document.createElement("div");
+    editor.className = "notes-editor";
+
+    const titleLabel = document.createElement("label");
+    titleLabel.textContent = "Note title";
+
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.placeholder = "e.g. Psychology Chapter 1 Notes";
+    titleInput.value = existingNote ? existingNote.title : "";
+
+    const contentLabel = document.createElement("label");
+    contentLabel.textContent = "Your notes";
+
+    const contentInput = document.createElement("textarea");
+    contentInput.placeholder = "Start writing your notes here...";
+    contentInput.rows = 12;
+    contentInput.value = existingNote ? existingNote.content : "";
+
+    const actions = document.createElement("div");
+    actions.className = "notes-editor-actions";
+
+    const cancelButton = createButton(
+      "Cancel",
+      "notes-back-btn",
+      () => renderFolder(folder)
+    );
+
+    const saveButton = createButton(
+      "Save Note",
+      "notes-primary-btn",
+      () => {
+        const title = titleInput.value.trim();
+        const content = contentInput.value;
+
+        if (!title) {
+          alert("Please enter a note title.");
+          titleInput.focus();
+          return;
+        }
+
+        const oldNotes = notes;
+
+        if (existingNote) {
+          existingNote.title = title;
+          existingNote.content = content;
+          existingNote.updatedAt = new Date().toISOString();
+        } else {
+          notes.push({
+            id: "note-" + Date.now(),
+            folderId: folder.id,
+            title,
+            content,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        if (!saveNotes()) {
+          notes = oldNotes;
+          return;
+        }
+
+        renderFolder(folder);
+      }
+    );
+
+    actions.append(cancelButton, saveButton);
+    editor.append(
+      titleLabel,
+      titleInput,
+      contentLabel,
+      contentInput,
+      actions
+    );
+
+    notesView.append(toolbar, editor);
+    titleInput.focus();
+  }
 
   renderFolders();
 
@@ -1932,4 +2204,3 @@ function openNotes() {
     block: "start"
   });
 }
-
