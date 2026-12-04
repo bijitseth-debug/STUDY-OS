@@ -1760,3 +1760,176 @@ sessionForm.addEventListener("submit", event => {
   section.scrollIntoView({ behavior: "smooth" });
 }
 
+/* ==============================
+   STUDY OS — NOTES MODULE
+================================= */
+
+const notesButton = document.getElementById("notesBtn");
+
+notesButton.addEventListener("click", openNotes);
+
+function openNotes() {
+  let section = document.getElementById("notesSection");
+
+  if (section) {
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+    return;
+  }
+
+  section = document.createElement("section");
+  section.id = "notesSection";
+  section.className = "notes-section";
+
+  section.innerHTML = `
+    <div class="notes-header">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+        <h2>My Notes</h2>
+        <p>Keep your study material organised.</p>
+      </div>
+      <div class="notes-total">
+        <strong id="notesFolderCount">0</strong>
+        <span>Folders</span>
+      </div>
+    </div>
+
+    <div class="notes-toolbar">
+      <h3>Your Folders</h3>
+      <button id="addNotesFolder">+ New Folder</button>
+    </div>
+
+    <div id="notesFolderGrid" class="notes-folder-grid"></div>
+  `;
+
+  mainContent.appendChild(section);
+
+  const folderGrid = document.getElementById("notesFolderGrid");
+  const addFolderButton = document.getElementById("addNotesFolder");
+
+  let folders = [];
+
+  try {
+    folders = JSON.parse(
+      localStorage.getItem("studyOS-note-folders") || "[]"
+    );
+
+    if (!Array.isArray(folders)) folders = [];
+  } catch (error) {
+    folders = [];
+  }
+
+  function saveFolders() {
+    localStorage.setItem(
+      "studyOS-note-folders",
+      JSON.stringify(folders)
+    );
+  }
+
+  function renderFolders() {
+    folderGrid.replaceChildren();
+
+    document.getElementById("notesFolderCount").textContent =
+      folders.length;
+
+    if (folders.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "notes-empty";
+      empty.textContent =
+        "No folders yet. Create your first subject folder.";
+      folderGrid.appendChild(empty);
+      return;
+    }
+
+    folders.forEach(folder => {
+      const card = document.createElement("article");
+      card.className = "notes-folder-card";
+
+      const icon = document.createElement("div");
+      icon.className = "notes-folder-icon";
+      icon.textContent = "📁";
+
+      const name = document.createElement("h4");
+      name.textContent = folder.name;
+
+      const count = document.createElement("p");
+      count.textContent = "Open folder to view notes";
+
+      const actions = document.createElement("div");
+      actions.className = "notes-folder-actions";
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Rename";
+      editButton.type = "button";
+
+      editButton.addEventListener("click", () => {
+        const updatedName = prompt(
+          "Enter the new folder name:",
+          folder.name
+        );
+
+        if (!updatedName || !updatedName.trim()) return;
+
+        if (folders.some(item =>
+          item.id !== folder.id &&
+          item.name.toLowerCase() === updatedName.trim().toLowerCase()
+        )) {
+          alert("A folder with this name already exists.");
+          return;
+        }
+
+        folder.name = updatedName.trim();
+        saveFolders();
+        renderFolders();
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete";
+      deleteButton.type = "button";
+
+      deleteButton.addEventListener("click", () => {
+        if (!confirm("Delete this folder?")) return;
+
+        folders = folders.filter(item => item.id !== folder.id);
+        saveFolders();
+        renderFolders();
+      });
+
+      actions.append(editButton, deleteButton);
+      card.append(icon, name, count, actions);
+      folderGrid.appendChild(card);
+    });
+  }
+
+  addFolderButton.addEventListener("click", () => {
+    const folderName = prompt("Enter subject folder name:");
+
+    if (!folderName || !folderName.trim()) return;
+
+    if (folders.some(folder =>
+      folder.name.toLowerCase() === folderName.trim().toLowerCase()
+    )) {
+      alert("This folder already exists.");
+      return;
+    }
+
+    folders.push({
+      id: "note-folder-" + Date.now(),
+      name: folderName.trim(),
+      createdAt: new Date().toISOString()
+    });
+
+    saveFolders();
+    renderFolders();
+  });
+
+  renderFolders();
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
