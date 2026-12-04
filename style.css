@@ -1834,3 +1834,177 @@ body.light .focus-header p:last-child {
     margin-top: 30px;
   }
 }
+/* ==============================
+   STUDY OS — NOTES HOMEPAGE
+================================= */
+
+.notes-section {
+  margin-top: 30px;
+  padding-bottom: 30px;
+  animation: subjectsEnter 0.35s ease;
+}
+
+.notes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 25px;
+  margin-bottom: 25px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    var(--surface),
+    var(--surface-light)
+  );
+}
+
+.notes-header h2 {
+  font-size: clamp(24px, 5vw, 32px);
+  margin-bottom: 8px;
+}
+
+.notes-header p:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notes-total {
+  min-width: 85px;
+  padding: 15px;
+  text-align: center;
+  border-radius: 15px;
+  background: rgba(100, 140, 255, 0.12);
+  border: 1px solid rgba(100, 140, 255, 0.25);
+}
+
+.notes-total strong {
+  display: block;
+  font-size: 27px;
+  color: var(--primary);
+}
+
+.notes-total span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.notes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.notes-toolbar h3 {
+  font-size: 17px;
+}
+
+#addNotesFolder {
+  padding: 11px 15px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #648cff, #8065e8);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.notes-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.notes-folder-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: linear-gradient(
+    145deg,
+    var(--surface),
+    var(--surface-light)
+  );
+  transition: transform 0.2s;
+}
+
+.notes-folder-card:active {
+  transform: scale(0.98);
+}
+
+.notes-folder-icon {
+  font-size: 29px;
+  margin-bottom: 13px;
+}
+
+.notes-folder-card h4 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  margin-bottom: 7px;
+}
+
+.notes-folder-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  min-height: 30px;
+}
+
+.notes-folder-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.notes-folder-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 10px;
+}
+
+.notes-folder-actions button:last-child {
+  color: #ed7777;
+}
+
+.notes-empty {
+  grid-column: 1 / -1;
+  padding: 30px 18px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 420px) {
+  .notes-header {
+    padding: 17px;
+  }
+
+  .notes-total {
+    min-width: 65px;
+    padding: 10px;
+  }
+
+  .notes-folder-grid {
+    gap: 10px;
+  }
+
+  .notes-folder-card {
+    padding: 13px;
+  }
+
+  .notes-toolbar {
+    align-items: flex-start;
+  }
+}
