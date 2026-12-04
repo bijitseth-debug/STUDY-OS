@@ -2128,3 +2128,59 @@ body.light .focus-header p:last-child {
 .notes-folder-toolbar {
   align-items: center;
 }
+/* Notes fullscreen controls */
+.notes-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.notes-fullscreen-toggle {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 12px;
+  cursor: pointer;
+}
+
+.notes-fullscreen-toggle:active {
+  transform: scale(0.94);
+}
+
+.notes-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 20px;
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+body.notes-fullscreen-active {
+  overflow: hidden;
+}
+
+@media (max-width: 420px) {
+  .notes-header-actions {
+    gap: 7px;
+  }
+
+  .notes-fullscreen {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
