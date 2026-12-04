@@ -1788,10 +1788,20 @@ function openNotes() {
         <h2>My Notes</h2>
         <p>Keep your study material organised.</p>
       </div>
-      <div class="notes-total">
-        <strong id="notesFolderCount">0</strong>
-        <span>Folders</span>
-      </div>
+      <div class="notes-header-actions">
+  <div class="notes-total">
+    <strong id="notesFolderCount">0</strong>
+    <span>Folders</span>
+  </div>
+
+  <button
+    id="notesFullscreenToggle"
+    class="notes-fullscreen-toggle"
+    type="button"
+    aria-label="Open notes fullscreen"
+    title="Open fullscreen"
+  >↖↗<br>↙↘</button>
+</div>
     </div>
 
     <div id="notesView"></div>
