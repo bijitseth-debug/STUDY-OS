@@ -2008,3 +2008,123 @@ body.light .focus-header p:last-child {
     align-items: flex-start;
   }
 }
+/* ==============================
+   NOTES — FOLDER VIEW AND EDITOR
+================================= */
+
+.notes-primary-btn,
+.notes-back-btn {
+  padding: 11px 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.notes-primary-btn {
+  background: linear-gradient(135deg, #648cff, #8065e8);
+  color: white;
+}
+
+.notes-back-btn {
+  background: var(--surface-light);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.notes-folder-clickable {
+  cursor: pointer;
+}
+
+.notes-folder-heading {
+  font-size: 20px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.notes-list {
+  display: grid;
+  gap: 12px;
+}
+
+.notes-note-card {
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    var(--surface),
+    var(--surface-light)
+  );
+  min-width: 0;
+}
+
+.notes-note-card h4 {
+  font-size: 15px;
+  margin-bottom: 9px;
+  overflow-wrap: anywhere;
+}
+
+.notes-note-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+}
+
+.notes-note-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.notes-editor {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.notes-editor label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notes-editor input,
+.notes-editor textarea {
+  width: 100%;
+  padding: 13px;
+  color: var(--text);
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+}
+
+.notes-editor textarea {
+  min-height: 220px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.notes-editor input:focus,
+.notes-editor textarea:focus {
+  border-color: var(--primary);
+}
+
+.notes-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.notes-folder-toolbar {
+  align-items: center;
+}
