@@ -2175,7 +2175,25 @@ function openNotes() {
 
     const content = document.createElement("div");
     content.className = "notes-reading-content";
-    content.textContent = note.content || "No text added yet.";
+        const template = document.createElement("template");
+    template.innerHTML = note.content || "No text added yet.";
+
+    const allowedTags = [
+      "P", "BR", "B", "STRONG", "I", "EM", "U",
+      "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE"
+    ];
+
+    template.content.querySelectorAll("*").forEach(element => {
+      if (!allowedTags.includes(element.tagName)) {
+        element.replaceWith(...element.childNodes);
+      } else {
+        [...element.attributes].forEach(attribute => {
+          element.removeAttribute(attribute.name);
+        });
+      }
+    });
+
+    content.appendChild(template.content);
 
     viewer.append(toolbar, title, updated, content);
     notesView.appendChild(viewer);
