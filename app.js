@@ -1798,26 +1798,7 @@ function openNotes() {
 
   mainContent.appendChild(section);
 
-  const notesFullscreenToggle = document.getElementById("notesFullscreenToggle");
 
-notesFullscreenToggle.addEventListener("click", () => {
-  const isFullscreen = section.classList.toggle("notes-fullscreen");
-
-  document.body.classList.toggle("notes-fullscreen-active", isFullscreen);
-
-  notesFullscreenToggle.innerHTML = isFullscreen
-    ? "↘↙<br>↗↖"
-    : "↖↗<br>↙↘";
-
-  notesFullscreenToggle.setAttribute(
-    "aria-label",
-    isFullscreen ? "Exit notes fullscreen" : "Open notes fullscreen"
-  );
-
-  notesFullscreenToggle.title = isFullscreen
-    ? "Exit fullscreen"
-    : "Open fullscreen";
-});
   let folders = [];
   let notes = [];
 
