@@ -2104,7 +2104,80 @@ function openNotes() {
 
     notesView.append(toolbar, heading, list);
   }
+  function renderNoteViewer(folder, note) {
+    notesView.replaceChildren();
 
+    const viewer = document.createElement("article");
+    viewer.className = "notes-reading-view";
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "notes-toolbar notes-reading-toolbar";
+
+    const backButton = createButton(
+      "← Back to notes",
+      "notes-back-btn",
+      () => {
+        document.body.classList.remove(
+          "notes-reading-fullscreen-active"
+        );
+        renderFolder(folder);
+      }
+    );
+
+    const fullscreenButton = document.createElement("button");
+    fullscreenButton.className = "notes-fullscreen-toggle";
+    fullscreenButton.type = "button";
+    fullscreenButton.innerHTML = "↖↗<br>↙↘";
+    fullscreenButton.setAttribute(
+      "aria-label",
+      "Open note fullscreen"
+    );
+    fullscreenButton.title = "Open fullscreen";
+
+    fullscreenButton.addEventListener("click", () => {
+      const isFullscreen = viewer.classList.toggle(
+        "notes-reading-fullscreen"
+      );
+
+      document.body.classList.toggle(
+        "notes-reading-fullscreen-active",
+        isFullscreen
+      );
+
+      fullscreenButton.innerHTML = isFullscreen
+        ? "↘↙<br>↗↖"
+        : "↖↗<br>↙↘";
+
+      fullscreenButton.setAttribute(
+        "aria-label",
+        isFullscreen
+          ? "Exit note fullscreen"
+          : "Open note fullscreen"
+      );
+
+      fullscreenButton.title = isFullscreen
+        ? "Exit fullscreen"
+        : "Open fullscreen";
+    });
+
+    toolbar.append(backButton, fullscreenButton);
+
+    const title = document.createElement("h2");
+    title.className = "notes-reading-title";
+    title.textContent = note.title;
+
+    const updated = document.createElement("small");
+    updated.className = "notes-reading-date";
+    updated.textContent =
+      "Updated " + new Date(note.updatedAt).toLocaleDateString();
+
+    const content = document.createElement("div");
+    content.className = "notes-reading-content";
+    content.textContent = note.content || "No text added yet.";
+
+    viewer.append(toolbar, title, updated, content);
+    notesView.appendChild(viewer);
+  }
   function renderEditor(folder, existingNote) {
     notesView.replaceChildren();
 
