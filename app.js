@@ -1781,17 +1781,19 @@ function openNotes() {
   section.id = "notesSection";
   section.className = "notes-section";
 
-  section.innerHTML = `
+    section.innerHTML = `
     <div class="notes-header">
       <div>
         <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
         <h2>My Notes</h2>
         <p>Keep your study material organised.</p>
       </div>
-           <div class="notes-total">
+
+      <div class="notes-total">
         <strong id="notesFolderCount">0</strong>
         <span>Folders</span>
       </div>
+    </div>
 
     <div id="notesView"></div>
   `;
