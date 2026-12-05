@@ -2359,7 +2359,7 @@ function openNotes() {
   contentInput,
   actions
 );
-    );
+
 
     notesView.append(toolbar, editor);
     titleInput.focus();
