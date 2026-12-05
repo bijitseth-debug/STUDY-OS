@@ -2208,10 +2208,20 @@ function openNotes() {
     const contentLabel = document.createElement("label");
     contentLabel.textContent = "Your notes";
 
-    const contentInput = document.createElement("textarea");
-    contentInput.placeholder = "Start writing your notes here...";
-    contentInput.rows = 12;
-    contentInput.value = existingNote ? existingNote.content : "";
+        const contentInput = document.createElement("div");
+    contentInput.className = "notes-rich-editor";
+    contentInput.contentEditable = "true";
+    contentInput.setAttribute("role", "textbox");
+    contentInput.setAttribute("aria-multiline", "true");
+    contentInput.setAttribute("aria-label", "Your notes");
+    contentInput.setAttribute(
+      "data-placeholder",
+      "Start writing your notes here..."
+    );
+    contentInput.spellcheck = true;
+    contentInput.textContent = existingNote
+      ? existingNote.content
+      : "";
 
     const actions = document.createElement("div");
     actions.className = "notes-editor-actions";
