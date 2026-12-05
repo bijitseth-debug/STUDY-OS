@@ -2175,25 +2175,29 @@ function openNotes() {
 
     const content = document.createElement("div");
     content.className = "notes-reading-content";
-        const template = document.createElement("template");
-    template.innerHTML = note.content || "No text added yet.";
+        if (note.contentFormat === "html") {
+  const template = document.createElement("template");
+  template.innerHTML = note.content || "";
 
-    const allowedTags = [
-      "P", "BR", "B", "STRONG", "I", "EM", "U",
-      "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE"
-    ];
+  const allowedTags = [
+    "P", "BR", "B", "STRONG", "I", "EM", "U",
+    "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE"
+  ];
 
-    template.content.querySelectorAll("*").forEach(element => {
-      if (!allowedTags.includes(element.tagName)) {
-        element.replaceWith(...element.childNodes);
-      } else {
-        [...element.attributes].forEach(attribute => {
-          element.removeAttribute(attribute.name);
-        });
-      }
-    });
+  template.content.querySelectorAll("*").forEach(element => {
+    if (!allowedTags.includes(element.tagName)) {
+      element.replaceWith(...element.childNodes);
+    } else {
+      [...element.attributes].forEach(attribute => {
+        element.removeAttribute(attribute.name);
+      });
+    }
+  });
 
-    content.appendChild(template.content);
+  content.appendChild(template.content);
+} else {
+  content.textContent = note.content || "No text added yet.";
+        }
 
     viewer.append(toolbar, title, updated, content);
     notesView.appendChild(viewer);
