@@ -2068,7 +2068,11 @@ function openNotes() {
 
       const actions = document.createElement("div");
       actions.className = "notes-folder-actions";
-
+             const viewButton = createButton(
+        "View",
+        "",
+        () => renderNoteViewer(folder, note)
+      );
       const editButton = createButton(
         "Edit",
         "",
@@ -2093,7 +2097,7 @@ function openNotes() {
         }
       );
 
-      actions.append(editButton, deleteButton);
+      actions.append(viewButton, editButton, deleteButton);
       card.append(title, preview, date, actions);
       list.appendChild(card);
     });
