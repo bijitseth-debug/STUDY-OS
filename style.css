@@ -2259,3 +2259,68 @@ body.notes-reading-fullscreen-active {
     padding-right: 14px;
   }
 }
+/* Rich text notes editor */
+
+.notes-formatting-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.notes-format-btn {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notes-format-btn:active {
+  transform: scale(0.95);
+}
+
+.notes-rich-editor {
+  width: 100%;
+  min-height: 260px;
+  padding: 15px;
+  color: var(--text);
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.notes-rich-editor:focus {
+  border-color: var(--primary);
+}
+
+.notes-rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.notes-rich-editor h2 {
+  font-size: 21px;
+}
+
+.notes-rich-editor h3 {
+  font-size: 17px;
+}
+
+.notes-rich-editor ul,
+.notes-rich-editor ol {
+  padding-left: 25px;
+}
