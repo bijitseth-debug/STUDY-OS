@@ -2324,6 +2324,7 @@ function openNotes() {
         if (existingNote) {
           existingNote.title = title;
           existingNote.content = content;
+          existingNote.contentFormat = "html";
           existingNote.updatedAt = new Date().toISOString();
         } else {
           notes.push({
@@ -2331,6 +2332,7 @@ function openNotes() {
             folderId: folder.id,
             title,
             content,
+            contentFormat: "html",
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
           });
