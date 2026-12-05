@@ -2323,13 +2323,14 @@ function openNotes() {
       }
     );
 
-    actions.append(cancelButton, saveButton);
     editor.append(
-      titleLabel,
-      titleInput,
-      contentLabel,
-      contentInput,
-      actions
+  titleLabel,
+  titleInput,
+  contentLabel,
+  formattingToolbar,
+  contentInput,
+  actions
+);
     );
 
     notesView.append(toolbar, editor);
