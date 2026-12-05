@@ -2240,7 +2240,42 @@ function openNotes() {
     contentInput.textContent = existingNote
       ? existingNote.content
       : "";
+        const formattingToolbar = document.createElement("div");
+    formattingToolbar.className = "notes-formatting-toolbar";
 
+    const formatButtons = [
+      { label: "B", command: "bold", title: "Bold" },
+      { label: "I", command: "italic", title: "Italic" },
+      { label: "U", command: "underline", title: "Underline" },
+      { label: "H2", command: "formatBlock", value: "h2", title: "Heading" },
+      { label: "H3", command: "formatBlock", value: "h3", title: "Subheading" },
+      { label: "• List", command: "insertUnorderedList", title: "Bullet list" },
+      { label: "1. List", command: "insertOrderedList", title: "Numbered list" }
+    ];
+
+    formatButtons.forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = item.label;
+      button.title = item.title;
+      button.className = "notes-format-btn";
+
+      button.addEventListener("mousedown", event => {
+        event.preventDefault();
+      });
+
+      button.addEventListener("click", () => {
+        contentInput.focus();
+
+        document.execCommand(
+          item.command,
+          false,
+          item.value || null
+        );
+      });
+
+      formattingToolbar.appendChild(button);
+    });
     const actions = document.createElement("div");
     actions.className = "notes-editor-actions";
 
