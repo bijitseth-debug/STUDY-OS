@@ -2237,9 +2237,31 @@ function openNotes() {
       "Start writing your notes here..."
     );
     contentInput.spellcheck = true;
-    contentInput.textContent = existingNote
-      ? existingNote.content
-      : "";
+    if (existingNote) {
+  if (existingNote.contentFormat === "html") {
+    const template = document.createElement("template");
+    template.innerHTML = existingNote.content || "";
+
+    const allowedTags = [
+      "P", "BR", "B", "STRONG", "I", "EM", "U",
+      "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE"
+    ];
+
+    template.content.querySelectorAll("*").forEach(element => {
+      if (!allowedTags.includes(element.tagName)) {
+        element.replaceWith(...element.childNodes);
+      } else {
+        [...element.attributes].forEach(attribute => {
+          element.removeAttribute(attribute.name);
+        });
+      }
+    });
+
+    contentInput.appendChild(template.content);
+  } else {
+    contentInput.textContent = existingNote.content || "";
+  }
+    }
         const formattingToolbar = document.createElement("div");
     formattingToolbar.className = "notes-formatting-toolbar";
 
