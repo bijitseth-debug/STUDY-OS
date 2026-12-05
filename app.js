@@ -2237,8 +2237,7 @@ function openNotes() {
       "notes-primary-btn",
       () => {
         const title = titleInput.value.trim();
-        const content = contentInput.value;
-
+        const content = contentInput.innerHTML;
         if (!title) {
           alert("Please enter a note title.");
           titleInput.focus();
