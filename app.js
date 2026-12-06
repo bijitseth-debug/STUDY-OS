@@ -1833,18 +1833,125 @@ function openNotes() {
     }
   }
 
-  function saveNotes() {
-    try {
-      localStorage.setItem(
-        "studyOS-notes",
-        JSON.stringify(notes)
+  
+  // NOTES ATTACHMENT STORAGE — IndexedDB
+
+  let attachmentDBPromise = null;
+
+  function getAttachmentDB() {
+    if (!("indexedDB" in window)) {
+      return Promise.reject(
+        new Error("IndexedDB is not supported.")
       );
-      return true;
-    } catch (error) {
-      alert("Could not save notes. Check available storage.");
-      return false;
     }
+
+    if (!attachmentDBPromise) {
+      attachmentDBPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(
+          "studyOS-attachments",
+          1
+        );
+
+        request.onupgradeneeded = () => {
+          const db = request.result;
+
+          if (!db.objectStoreNames.contains("attachments")) {
+            const store = db.createObjectStore(
+              "attachments",
+              { keyPath: "id" }
+            );
+
+            store.createIndex(
+              "noteId",
+              "noteId",
+              { unique: false }
+            );
+          }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    return attachmentDBPromise;
   }
+
+  async function storeNoteAttachment(file, noteId) {
+    const db = await getAttachmentDB();
+
+    const attachment = {
+      id: "attachment-" + Date.now() + "-" +
+        Math.random().toString(36).slice(2, 8),
+      noteId,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      blob: file,
+      createdAt: new Date().toISOString()
+    };
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(
+        "attachments",
+        "readwrite"
+      );
+
+      transaction.objectStore("attachments").put(attachment);
+
+      transaction.oncomplete = () => resolve(attachment);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  async function getNoteAttachments(noteId) {
+    const db = await getAttachmentDB();
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(
+        "attachments",
+        "readonly"
+      );
+
+      const request = transaction
+        .objectStore("attachments")
+        .index("noteId")
+        .getAll(noteId);
+
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function deleteNoteAttachments(noteId) {
+    const db = await getAttachmentDB();
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(
+        "attachments",
+        "readwrite"
+      );
+
+      const store = transaction.objectStore("attachments");
+      const request = store.index("noteId").openCursor(noteId);
+
+      request.onsuccess = () => {
+        const cursor = request.result;
+
+        if (cursor) {
+          cursor.delete();
+          cursor.continue();
+        }
+      };
+
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+  
 
   function createButton(text, className, action) {
     const button = document.createElement("button");
