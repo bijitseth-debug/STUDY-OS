@@ -2281,9 +2281,45 @@ function openNotes() {
 
     const formatButtonElements = [];
 
+
 function updateFormatButtonStates() {
-  formatButtonElements.forEach(({ button, command }) => {
-    const isActive = document.queryCommandState(command);
+  const selection = window.getSelection();
+  let currentElement = selection && selection.anchorNode
+    ? selection.anchorNode.nodeType === 1
+      ? selection.anchorNode
+      : selection.anchorNode.parentElement
+    : null;
+
+  if (currentElement && !contentInput.contains(currentElement)) {
+    currentElement = null;
+  }
+
+  const blockElement = currentElement
+    ? currentElement.closest("h2, h3, h4, p, li, div")
+    : null;
+
+  const isInside = tag => {
+    return currentElement
+      ? Boolean(currentElement.closest(tag))
+      : false;
+  };
+
+  formatButtonElements.forEach(({ button, item }) => {
+    let isActive = false;
+
+    if (item.command === "formatBlock") {
+      isActive = Boolean(
+        blockElement &&
+        blockElement.tagName.toLowerCase() === item.value
+      );
+    } else if (item.command === "insertUnorderedList") {
+      isActive = isInside("ul");
+    } else if (item.command === "insertOrderedList") {
+      isActive = isInside("ol");
+    } else {
+      isActive = document.queryCommandState(item.command);
+    }
+
     button.classList.toggle("is-active", isActive);
   });
 }
@@ -2311,16 +2347,21 @@ formatButtons.forEach(item => {
     updateFormatButtonStates();
   });
 
-  formatButtonElements.push({
-    button,
-    command: item.command
-  });
+  formatButtonElements.push({ button, item });
 
   formattingToolbar.appendChild(button);
 });
 
 contentInput.addEventListener("keyup", updateFormatButtonStates);
 contentInput.addEventListener("mouseup", updateFormatButtonStates);
+contentInput.addEventListener("input", updateFormatButtonStates);
+
+document.addEventListener("selectionchange", () => {
+  if (contentInput.contains(document.activeElement)) {
+    updateFormatButtonStates();
+  }
+});
+    
     const actions = document.createElement("div");
     actions.className = "notes-editor-actions";
 
