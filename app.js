@@ -2279,29 +2279,48 @@ function openNotes() {
       { label: "1. List", command: "insertOrderedList", title: "Numbered list" }
     ];
 
-    formatButtons.forEach(item => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = item.label;
-      button.title = item.title;
-      button.className = "notes-format-btn";
+    const formatButtonElements = [];
 
-      button.addEventListener("mousedown", event => {
-        event.preventDefault();
-      });
+function updateFormatButtonStates() {
+  formatButtonElements.forEach(({ button, command }) => {
+    const isActive = document.queryCommandState(command);
+    button.classList.toggle("is-active", isActive);
+  });
+}
 
-      button.addEventListener("click", () => {
-        contentInput.focus();
+formatButtons.forEach(item => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = item.label;
+  button.title = item.title;
+  button.className = "notes-format-btn";
 
-        document.execCommand(
-          item.command,
-          false,
-          item.value || null
-        );
-      });
+  button.addEventListener("mousedown", event => {
+    event.preventDefault();
+  });
 
-      formattingToolbar.appendChild(button);
-    });
+  button.addEventListener("click", () => {
+    contentInput.focus();
+
+    document.execCommand(
+      item.command,
+      false,
+      item.value || null
+    );
+
+    updateFormatButtonStates();
+  });
+
+  formatButtonElements.push({
+    button,
+    command: item.command
+  });
+
+  formattingToolbar.appendChild(button);
+});
+
+contentInput.addEventListener("keyup", updateFormatButtonStates);
+contentInput.addEventListener("mouseup", updateFormatButtonStates);
     const actions = document.createElement("div");
     actions.className = "notes-editor-actions";
 
