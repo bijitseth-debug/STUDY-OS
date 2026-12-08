@@ -2491,6 +2491,7 @@ function openNotes() {
       transaction.onabort = () => reject(transaction.error);
     });
           }
+  
     
         const formattingToolbar = document.createElement("div");
     formattingToolbar.className = "notes-formatting-toolbar";
