@@ -2643,6 +2643,7 @@ document.addEventListener("selectionchange", () => {
   contentLabel,
   formattingToolbar,
   contentInput,
+  attachmentSection,
   actions
 );
 
