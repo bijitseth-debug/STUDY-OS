@@ -2706,8 +2706,7 @@ document.addEventListener("selectionchange", () => {
           return;
         }
 
-        const oldNotes = notes;
-        let noteId;
+        const oldNoteData = existingNote ? { ...existingNote } : null;
 
         if (existingNote) {
           noteId = existingNote.id;
@@ -2733,8 +2732,13 @@ document.addEventListener("selectionchange", () => {
         }
 
         if (!saveNotes()) {
-          notes = oldNotes;
-          return;
+  if (existingNote && oldNoteData) {
+    Object.assign(existingNote, oldNoteData);
+  } else {
+    notes = notes.filter(note => note.id !== noteId);
+    existingNote = null;
+  }
+  return;
         }
 
         try {
