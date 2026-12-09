@@ -2400,3 +2400,17 @@ body.notes-reading-fullscreen-active {
   font-size: 12px;
   cursor: pointer;
 }
+.notes-attachment-input::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notes-attachment-input::file-selector-button:hover {
+  opacity: 0.88;
+}
