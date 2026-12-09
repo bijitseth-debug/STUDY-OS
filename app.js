@@ -2679,12 +2679,14 @@ document.addEventListener("selectionchange", () => {
       () => renderFolder(folder)
     );
 
+  
     const saveButton = createButton(
       "Save Note",
       "notes-primary-btn",
-      () => {
+      async () => {
         const title = titleInput.value.trim();
         const content = contentInput.innerHTML;
+
         if (!title) {
           alert("Please enter a note title.");
           titleInput.focus();
@@ -2692,22 +2694,29 @@ document.addEventListener("selectionchange", () => {
         }
 
         const oldNotes = notes;
+        let noteId;
 
         if (existingNote) {
+          noteId = existingNote.id;
           existingNote.title = title;
           existingNote.content = content;
           existingNote.contentFormat = "html";
           existingNote.updatedAt = new Date().toISOString();
         } else {
-          notes.push({
-            id: "note-" + Date.now(),
+          noteId = "note-" + Date.now();
+
+          const newNote = {
+            id: noteId,
             folderId: folder.id,
             title,
             content,
             contentFormat: "html",
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
-          });
+          };
+
+          notes.push(newNote);
+          existingNote = newNote;
         }
 
         if (!saveNotes()) {
@@ -2715,9 +2724,24 @@ document.addEventListener("selectionchange", () => {
           return;
         }
 
+        try {
+          while (pendingImageFiles.length > 0) {
+            const file = pendingImageFiles[0];
+
+            await storeNoteAttachment(file, noteId);
+
+            pendingImageFiles.shift();
+          }
+        } catch (error) {
+          console.error("Image attachment save failed:", error);
+          alert("Your note was saved, but some images could not be saved. Please try again.");
+          return;
+        }
+
         renderFolder(folder);
       }
     );
+    
 
     editor.append(
   titleLabel,
