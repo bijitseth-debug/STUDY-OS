@@ -1834,6 +1834,19 @@ function openNotes() {
   }
 
   
+  function saveNotes() {
+    try {
+      localStorage.setItem(
+        "studyOS-notes",
+        JSON.stringify(notes)
+      );
+      return true;
+    } catch (error) {
+      alert("Could not save notes. Check available storage.");
+      return false;
+    }
+  }
+  
   // NOTES ATTACHMENT STORAGE — IndexedDB
 
   let attachmentDBPromise = null;
