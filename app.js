@@ -2707,7 +2707,7 @@ document.addEventListener("selectionchange", () => {
         }
 
         const oldNoteData = existingNote ? { ...existingNote } : null;
-
+        let noteId;
         if (existingNote) {
           noteId = existingNote.id;
           existingNote.title = title;
