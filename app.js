@@ -2318,7 +2318,43 @@ function openNotes() {
 } else {
   content.textContent = note.content || "No text added yet.";
         }
+     const savedImagesSection = document.createElement("div");
+    savedImagesSection.className = "notes-attachment-section";
 
+    const savedImagesHeading = document.createElement("h4");
+    savedImagesHeading.textContent = "Attached Images";
+
+    const savedImagesGrid = document.createElement("div");
+    savedImagesGrid.className = "notes-attachment-grid";
+
+    savedImagesSection.append(
+      savedImagesHeading,
+      savedImagesGrid
+    );
+
+    getNoteAttachments(note.id)
+      .then(attachments => {
+        const images = attachments.filter(item =>
+          item.type && item.type.startsWith("image/")
+        );
+
+        if (images.length === 0) return;
+
+        images.forEach(item => {
+          const image = document.createElement("img");
+          image.className = "notes-attachment-preview";
+          image.src = URL.createObjectURL(item.blob);
+          image.alt = item.name;
+          image.style.height = "auto";
+
+          savedImagesGrid.appendChild(image);
+        });
+
+        viewer.appendChild(savedImagesSection);
+      })
+      .catch(error => {
+        console.error("Could not load note images:", error);
+      });
     viewer.append(toolbar, title, updated, content);
     notesView.appendChild(viewer);
   }
