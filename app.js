@@ -2493,6 +2493,87 @@ function openNotes() {
           }
   
     
+    // IMAGE ATTACHMENT PICKER
+
+    const pendingImageFiles = [];
+
+    const attachmentSection = document.createElement("div");
+    attachmentSection.className = "notes-attachment-section";
+
+    const attachmentHeading = document.createElement("h4");
+    attachmentHeading.textContent = "Images & Screenshots";
+
+    const imageInput = document.createElement("input");
+    imageInput.type = "file";
+    imageInput.accept = "image/*";
+    imageInput.multiple = true;
+    imageInput.className = "notes-attachment-input";
+
+    const imagePreviewGrid = document.createElement("div");
+    imagePreviewGrid.className = "notes-attachment-grid";
+
+    imageInput.addEventListener("change", () => {
+      const selectedFiles = Array.from(imageInput.files || []);
+
+      selectedFiles.forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+
+        if (file.size > 10 * 1024 * 1024) {
+          alert(file.name + " is larger than 10 MB.");
+          return;
+        }
+
+        if (pendingImageFiles.length >= 10) {
+          alert("You can add up to 10 images per note.");
+          return;
+        }
+
+        pendingImageFiles.push(file);
+
+        const previewCard = document.createElement("div");
+        previewCard.className = "notes-attachment-card";
+
+        const previewImage = document.createElement("img");
+        previewImage.className = "notes-attachment-preview";
+        previewImage.src = URL.createObjectURL(file);
+        previewImage.alt = file.name;
+
+        const fileName = document.createElement("p");
+        fileName.textContent = file.name;
+
+        const removeButton = createButton(
+          "Remove",
+          "notes-attachment-remove",
+          () => {
+            const index = pendingImageFiles.indexOf(file);
+
+            if (index !== -1) {
+              pendingImageFiles.splice(index, 1);
+            }
+
+            URL.revokeObjectURL(previewImage.src);
+            previewCard.remove();
+          }
+        );
+
+        previewCard.append(
+          previewImage,
+          fileName,
+          removeButton
+        );
+
+        imagePreviewGrid.appendChild(previewCard);
+      });
+
+      imageInput.value = "";
+    });
+
+    attachmentSection.append(
+      attachmentHeading,
+      imageInput,
+      imagePreviewGrid
+    );
+    
         const formattingToolbar = document.createElement("div");
     formattingToolbar.className = "notes-formatting-toolbar";
 
