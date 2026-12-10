@@ -1284,11 +1284,14 @@ function resetFocusTimer() {
 
 
 function finishFocusTimer() {
+  saveFocusStudySession();
+
   clearInterval(focusInterval);
 
   focusRemaining = 0;
   focusRunning = false;
   focusEndTime = null;
+  focusSegmentStartedAt = null;
 
   updateFocusDisplay();
   saveFocusState();
