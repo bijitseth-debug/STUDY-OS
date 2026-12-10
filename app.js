@@ -1276,12 +1276,14 @@ function resetFocusTimer() {
   focusRemaining = focusDuration;
   focusRunning = false;
   focusEndTime = null;
+  focusSegmentStartedAt = null;
+  focusAccumulatedMs = 0;
+  focusSessionSaved = false;
   focusLastQuote = 0;
 
   updateFocusDisplay();
   saveFocusState();
 }
-
 
 function finishFocusTimer() {
   saveFocusStudySession();
