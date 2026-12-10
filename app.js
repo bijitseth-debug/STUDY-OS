@@ -2429,7 +2429,14 @@ function openNotes() {
             preview.style.border = "1px solid var(--border)";
             preview.style.borderRadius = "10px";
 
-            card.append(fileName, openLink, preview);
+                        const removeButton = createRemoveButton(item);
+
+            card.append(
+              fileName,
+              openLink,
+              preview,
+              removeButton
+            );
             pdfGrid.appendChild(card);
           });
 
