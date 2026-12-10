@@ -894,11 +894,21 @@ function getFocusElapsedMs() {
 }
 
 function saveFocusStudySession() {
+  if (focusSessionSaved) return;
+
+  if (focusRunning && focusSegmentStartedAt) {
+    focusAccumulatedMs += Date.now() - focusSegmentStartedAt;
+    focusSegmentStartedAt = null;
+  }
+
   const elapsedSeconds = Math.floor(
-    getFocusElapsedMs() / 1000
+    focusAccumulatedMs / 1000
   );
 
-  if (elapsedSeconds <= 0 || !focusSubjectName) return;
+  if (elapsedSeconds <= 0 || !focusSubjectName) {
+    focusSessionSaved = true;
+    return;
+  }
 
   const history = JSON.parse(
     localStorage.getItem("studyOS-study-history") || "[]"
@@ -914,6 +924,8 @@ function saveFocusStudySession() {
     "studyOS-study-history",
     JSON.stringify(history)
   );
+
+  focusSessionSaved = true;
 }
 const focusQuotes = [
   "Small progress is still progress.",
