@@ -2794,7 +2794,7 @@ document.addEventListener("selectionchange", () => {
         renderFolder(folder);
       }
     );
-    
+        actions.append(cancelButton, saveButton);
 
     editor.append(
   titleLabel,
