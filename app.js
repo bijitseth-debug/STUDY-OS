@@ -2407,37 +2407,31 @@ function openNotes() {
           pdfGrid.className = "notes-attachment-grid notes-pdf-grid";
 
           pdfs.forEach(item => {
-            const card = document.createElement("div");
-            card.className = "notes-attachment-card";
+  const card = document.createElement("div");
+  card.className = "notes-attachment-card notes-pdf-card";
 
-            const fileName = document.createElement("p");
-            fileName.textContent = "📄 " + item.name;
+  const pdfBadge = document.createElement("span");
+  pdfBadge.className = "notes-pdf-badge";
+  pdfBadge.textContent = "PDF";
 
-            const pdfUrl = URL.createObjectURL(item.blob);
+  const fileName = document.createElement("p");
+  fileName.className = "notes-pdf-name";
+  fileName.textContent = item.name;
 
-            const openLink = document.createElement("a");
-            openLink.href = pdfUrl;
-            openLink.target = "_blank";
-            openLink.rel = "noopener";
-            openLink.textContent = "Open PDF";
+  const pdfUrl = URL.createObjectURL(item.blob);
 
-            const preview = document.createElement("iframe");
-            preview.src = pdfUrl;
-            preview.title = item.name;
-            preview.className = "notes-pdf-preview";
-            preview.style.border = "1px solid var(--border)";
-            preview.style.borderRadius = "10px";
+  const openLink = document.createElement("a");
+  openLink.href = pdfUrl;
+  openLink.target = "_blank";
+  openLink.rel = "noopener";
+  openLink.className = "notes-pdf-open";
+  openLink.textContent = "Open";
 
-                        const removeButton = createRemoveButton(item);
+  const removeButton = createRemoveButton(item);
 
-            card.append(
-              fileName,
-              openLink,
-              preview,
-              removeButton
-            );
-            pdfGrid.appendChild(card);
-          });
+  card.append(pdfBadge, fileName, openLink, removeButton);
+  pdfGrid.appendChild(card);
+});
 
           pdfSection.append(pdfHeading, pdfGrid);
           viewer.appendChild(pdfSection);
