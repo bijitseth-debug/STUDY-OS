@@ -1231,6 +1231,9 @@ function toggleFocusPause() {
       Math.ceil((focusEndTime - Date.now()) / 1000)
     );
 
+    focusAccumulatedMs += Date.now() - focusSegmentStartedAt;
+    focusSegmentStartedAt = null;
+
     focusRunning = false;
     focusEndTime = null;
     clearInterval(focusInterval);
@@ -1241,6 +1244,7 @@ function toggleFocusPause() {
     }
   } else {
     focusRunning = true;
+    focusSegmentStartedAt = Date.now();
     focusEndTime = Date.now() + focusRemaining * 1000;
 
     clearInterval(focusInterval);
