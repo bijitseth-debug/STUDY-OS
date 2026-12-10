@@ -2332,28 +2332,74 @@ function openNotes() {
       savedImagesGrid
     );
 
-    getNoteAttachments(note.id)
+        getNoteAttachments(note.id)
       .then(attachments => {
         const images = attachments.filter(item =>
           item.type && item.type.startsWith("image/")
         );
 
-        if (images.length === 0) return;
+        const pdfs = attachments.filter(item =>
+          item.type === "application/pdf" ||
+          item.name.toLowerCase().endsWith(".pdf")
+        );
 
-        images.forEach(item => {
-          const image = document.createElement("img");
-          image.className = "notes-attachment-preview";
-          image.src = URL.createObjectURL(item.blob);
-          image.alt = item.name;
-          image.style.height = "auto";
+        if (images.length > 0) {
+          images.forEach(item => {
+            const image = document.createElement("img");
+            image.className = "notes-attachment-preview";
+            image.src = URL.createObjectURL(item.blob);
+            image.alt = item.name;
+            image.style.height = "auto";
 
-          savedImagesGrid.appendChild(image);
-        });
+            savedImagesGrid.appendChild(image);
+          });
 
-        viewer.appendChild(savedImagesSection);
+          viewer.appendChild(savedImagesSection);
+        }
+
+        if (pdfs.length > 0) {
+          const pdfSection = document.createElement("div");
+          pdfSection.className = "notes-attachment-section";
+
+          const pdfHeading = document.createElement("h4");
+          pdfHeading.textContent = "Attached PDFs";
+
+          const pdfGrid = document.createElement("div");
+          pdfGrid.className = "notes-attachment-grid";
+
+          pdfs.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "notes-attachment-card";
+
+            const fileName = document.createElement("p");
+            fileName.textContent = "📄 " + item.name;
+
+            const pdfUrl = URL.createObjectURL(item.blob);
+
+            const openLink = document.createElement("a");
+            openLink.href = pdfUrl;
+            openLink.target = "_blank";
+            openLink.rel = "noopener";
+            openLink.textContent = "Open PDF";
+
+            const preview = document.createElement("iframe");
+            preview.src = pdfUrl;
+            preview.title = item.name;
+            preview.style.width = "100%";
+            preview.style.height = "500px";
+            preview.style.border = "1px solid var(--border)";
+            preview.style.borderRadius = "10px";
+
+            card.append(fileName, openLink, preview);
+            pdfGrid.appendChild(card);
+          });
+
+          pdfSection.append(pdfHeading, pdfGrid);
+          viewer.appendChild(pdfSection);
+        }
       })
       .catch(error => {
-        console.error("Could not load note images:", error);
+        console.error("Could not load note attachments:", error);
       });
     viewer.append(toolbar, title, updated, content);
     notesView.appendChild(viewer);
