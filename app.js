@@ -2074,18 +2074,22 @@ function openNotes() {
         if (saveFolders()) renderFolders();
       });
 
-      const deleteButton = createButton(
+            const deleteButton = createButton(
         "Delete",
         "",
-        event => {
+        async event => {
           event.stopPropagation();
 
           if (!confirm(
-            "Delete this folder and all notes inside it?"
+            "Delete this folder, all its notes and attachments?"
           )) return;
 
           const oldFolders = folders;
           const oldNotes = notes;
+
+          const folderNotes = notes.filter(
+            note => note.folderId === folder.id
+          );
 
           folders = folders.filter(item => item.id !== folder.id);
           notes = notes.filter(note => note.folderId !== folder.id);
@@ -2101,6 +2105,15 @@ function openNotes() {
             notes = oldNotes;
             saveFolders();
             return;
+          }
+
+          try {
+            for (const note of folderNotes) {
+              await deleteNoteAttachments(note.id);
+            }
+          } catch (error) {
+            console.error("Folder attachment cleanup failed:", error);
+            alert("Folder deleted, but some attachments could not be removed.");
           }
 
           renderFolders();
