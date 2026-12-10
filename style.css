@@ -2366,10 +2366,44 @@ body.notes-reading-fullscreen-active {
   margin-top: 14px;
 }
 .notes-pdf-grid {
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, 220px), 1fr)
-  );
+  grid-template-columns: 1fr;
+}
+
+.notes-pdf-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.notes-pdf-badge {
+  flex-shrink: 0;
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.notes-pdf-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notes-pdf-open {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.notes-pdf-card .notes-attachment-remove {
+  width: auto;
+  flex-shrink: 0;
+  padding: 8px 12px;
 }
 
 .notes-pdf-preview {
