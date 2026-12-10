@@ -2404,7 +2404,7 @@ function openNotes() {
           pdfHeading.textContent = "Attached PDFs";
 
           const pdfGrid = document.createElement("div");
-          pdfGrid.className = "notes-attachment-grid";
+          pdfGrid.className = "notes-attachment-grid notes-pdf-grid";
 
           pdfs.forEach(item => {
             const card = document.createElement("div");
@@ -2424,8 +2424,7 @@ function openNotes() {
             const preview = document.createElement("iframe");
             preview.src = pdfUrl;
             preview.title = item.name;
-            preview.style.width = "100%";
-            preview.style.height = "500px";
+            preview.className = "notes-pdf-preview";
             preview.style.border = "1px solid var(--border)";
             preview.style.borderRadius = "10px";
 
