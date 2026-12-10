@@ -882,7 +882,7 @@ let focusLastQuote = -1;
 let focusSubjectName = "";
 let focusAccumulatedMs = 0;
 let focusSegmentStartedAt = null;
-
+let focusSessionSaved = false;
 function getFocusElapsedMs() {
   let elapsed = focusAccumulatedMs;
 
