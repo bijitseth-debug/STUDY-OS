@@ -2843,6 +2843,13 @@ document.addEventListener("selectionchange", () => {
         }
 
         try {
+                    while (pendingPdfFiles.length > 0) {
+            const file = pendingPdfFiles[0];
+
+            await storeNoteAttachment(file, noteId);
+
+            pendingPdfFiles.shift();
+                    }
           while (pendingImageFiles.length > 0) {
             const file = pendingImageFiles[0];
 
