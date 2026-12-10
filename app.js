@@ -879,7 +879,7 @@ let focusDuration = 0;
 let focusRunning = false;
 let focusStartedAt = null;
 let focusLastQuote = -1;
-
+let focusSubjectName = "";
 const focusQuotes = [
   "Small progress is still progress.",
   "Focus on the task, not the clock.",
