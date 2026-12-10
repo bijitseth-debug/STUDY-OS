@@ -950,12 +950,31 @@ function openFocusMode() {
   `;
 
   mainContent.appendChild(section);
+    const focusSubject = document.getElementById("focusSubject");
+
+  const savedSubjects = JSON.parse(
+    localStorage.getItem("studyOS-subjects") || "[]"
+  );
+
+  savedSubjects.forEach(subject => {
+    const option = document.createElement("option");
+    option.value = typeof subject === "string" ? subject : subject.name;
+    option.textContent = option.value;
+    focusSubject.appendChild(option);
+  });
 
   const hoursInput = document.getElementById("focusHours");
   const minutesInput = document.getElementById("focusMinutes");
 
-  document.getElementById("startFocusButton")
+    document.getElementById("startFocusButton")
     .addEventListener("click", () => {
+      const selectedSubject = focusSubject.value;
+
+      if (!selectedSubject) {
+        alert("Please select a subject first.");
+        return;
+      }
+
       const hours = Number(hoursInput.value);
       const minutes = Number(minutesInput.value);
 
@@ -976,7 +995,7 @@ function openFocusMode() {
         return;
       }
 
-      startFocusTimer(totalSeconds);
+      startFocusTimer(totalSeconds, selectedSubject);
     });
 
   section.scrollIntoView({ behavior: "smooth" });
