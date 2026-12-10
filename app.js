@@ -2356,6 +2356,25 @@ function openNotes() {
           item.type === "application/pdf" ||
           item.name.toLowerCase().endsWith(".pdf")
         );
+                const createRemoveButton = item => {
+          return createButton(
+            "Remove",
+            "notes-attachment-remove",
+            async () => {
+              if (!confirm(
+                `Remove "${item.name}" from this note?`
+              )) return;
+
+              try {
+                await deleteNoteAttachmentById(item.id);
+                renderNoteViewer(folder, note);
+              } catch (error) {
+                console.error("Attachment removal failed:", error);
+                alert("Could not remove this attachment. Please try again.");
+              }
+            }
+          );
+        };
 
         if (images.length > 0) {
           images.forEach(item => {
