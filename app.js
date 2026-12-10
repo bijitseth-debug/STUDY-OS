@@ -916,7 +916,22 @@ function openFocusMode() {
       </div>
     </div>
 
+      section.innerHTML = `
+    <div class="focus-header">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+        <h2>Focus Mode</h2>
+        <p>Set your time. Remove distractions. Get started.</p>
+      </div>
+    </div>
+
     <div class="focus-setup">
+      <h3>Choose your subject</h3>
+
+      <select id="focusSubject">
+        <option value="">Select a subject</option>
+      </select>
+
       <h3>Set your focus duration</h3>
 
       <div class="focus-time-inputs">
