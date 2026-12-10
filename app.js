@@ -2679,10 +2679,13 @@ function openNotes() {
 
       pdfInput.value = "";
     });
-    attachmentSection.append(
+        attachmentSection.append(
       attachmentHeading,
       imageInput,
-      imagePreviewGrid
+      imagePreviewGrid,
+      pdfHeading,
+      pdfInput,
+      pdfPreviewGrid
     );
     
         const formattingToolbar = document.createElement("div");
