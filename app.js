@@ -1337,6 +1337,47 @@ function endFocusSession() {
   document.body.classList.remove("focus-active");
 }
 
+function handleFocusPageHide() {
+  if (!focusSubjectName || focusSessionSaved) return;
+
+  // Save only the time actually spent studying.
+  saveFocusStudySession();
+
+  clearInterval(focusInterval);
+
+  focusRunning = false;
+  focusSegmentStartedAt = null;
+  focusEndTime = null;
+
+  // Prevent an old timer from being restored.
+  localStorage.removeItem("studyOS-focus");
+}
+
+window.addEventListener("pagehide", handleFocusPageHide);
+
+window.addEventListener("pageshow", event => {
+  if (!event.persisted || !focusSessionSaved) return;
+
+  // Clean up an old session restored from browser cache.
+  clearInterval(focusInterval);
+
+  document.getElementById("focusOverlay")?.remove();
+  document.getElementById("miniFocusTimer")?.remove();
+  document.body.classList.remove("focus-active");
+
+  focusRunning = false;
+  focusRemaining = 0;
+  focusDuration = 0;
+  focusEndTime = null;
+  focusSegmentStartedAt = null;
+  focusSubjectName = "";
+  focusAccumulatedMs = 0;
+  focusSessionSaved = false;
+
+  localStorage.removeItem("studyOS-focus");
+});
+
+
 
 /* =================================
    STUDY OS — TIMETABLE FOUNDATION
