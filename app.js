@@ -1964,8 +1964,22 @@ function openNotes() {
       transaction.onabort = () => reject(transaction.error);
     });
   }
-  
+   async function deleteNoteAttachmentById(attachmentId) {
+    const db = await getAttachmentDB();
 
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(
+        "attachments",
+        "readwrite"
+      );
+
+      transaction.objectStore("attachments").delete(attachmentId);
+
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+   }
   function createButton(text, className, action) {
     const button = document.createElement("button");
     button.type = "button";
