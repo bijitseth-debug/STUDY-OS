@@ -1088,11 +1088,12 @@ function saveFocusState() {
   }));
 }
 
-function startFocusTimer(seconds) {
+function startFocusTimer(seconds, subject) {
   clearInterval(focusInterval);
 
   focusDuration = seconds;
   focusRemaining = seconds;
+  focusSubjectName = subject;
   focusRunning = true;
   focusEndTime = Date.now() + seconds * 1000;
   focusLastQuote = 0;
