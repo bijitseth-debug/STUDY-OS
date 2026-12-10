@@ -2215,11 +2215,11 @@ function openNotes() {
         () => renderEditor(folder, note)
       );
 
-      const deleteButton = createButton(
+            const deleteButton = createButton(
         "Delete",
         "",
-        () => {
-          if (!confirm("Delete this note?")) return;
+        async () => {
+          if (!confirm("Delete this note and all its attachments?")) return;
 
           const oldNotes = notes;
           notes = notes.filter(item => item.id !== note.id);
@@ -2229,10 +2229,16 @@ function openNotes() {
             return;
           }
 
+          try {
+            await deleteNoteAttachments(note.id);
+          } catch (error) {
+            console.error("Attachment cleanup failed:", error);
+            alert("Note deleted, but some attachments could not be removed.");
+          }
+
           renderFolder(folder);
         }
       );
-
       actions.append(viewButton, editButton, deleteButton);
       card.append(title, preview, date, actions);
       list.appendChild(card);
