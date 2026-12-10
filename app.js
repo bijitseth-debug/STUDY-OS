@@ -2616,7 +2616,69 @@ function openNotes() {
 
       imageInput.value = "";
     });
+    // PDF ATTACHMENT PICKER
 
+    const pendingPdfFiles = [];
+
+    const pdfHeading = document.createElement("h4");
+    pdfHeading.textContent = "PDF Documents";
+
+    const pdfInput = document.createElement("input");
+    pdfInput.type = "file";
+    pdfInput.accept = "application/pdf,.pdf";
+    pdfInput.multiple = true;
+    pdfInput.className = "notes-attachment-input";
+
+    const pdfPreviewGrid = document.createElement("div");
+    pdfPreviewGrid.className = "notes-attachment-grid";
+
+    pdfInput.addEventListener("change", () => {
+      const selectedFiles = Array.from(pdfInput.files || []);
+
+      selectedFiles.forEach(file => {
+        if (file.type !== "application/pdf" &&
+            !file.name.toLowerCase().endsWith(".pdf")) {
+          return;
+        }
+
+        if (file.size > 20 * 1024 * 1024) {
+          alert(file.name + " is larger than 20 MB.");
+          return;
+        }
+
+        if (pendingPdfFiles.length >= 5) {
+          alert("You can add up to 5 PDFs per note.");
+          return;
+        }
+
+        pendingPdfFiles.push(file);
+
+        const card = document.createElement("div");
+        card.className = "notes-attachment-card";
+
+        const fileName = document.createElement("p");
+        fileName.textContent = "📄 " + file.name;
+
+        const removeButton = createButton(
+          "Remove",
+          "notes-attachment-remove",
+          () => {
+            const index = pendingPdfFiles.indexOf(file);
+
+            if (index !== -1) {
+              pendingPdfFiles.splice(index, 1);
+            }
+
+            card.remove();
+          }
+        );
+
+        card.append(fileName, removeButton);
+        pdfPreviewGrid.appendChild(card);
+      });
+
+      pdfInput.value = "";
+    });
     attachmentSection.append(
       attachmentHeading,
       imageInput,
