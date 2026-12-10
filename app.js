@@ -880,6 +880,41 @@ let focusRunning = false;
 let focusStartedAt = null;
 let focusLastQuote = -1;
 let focusSubjectName = "";
+let focusAccumulatedMs = 0;
+let focusSegmentStartedAt = null;
+
+function getFocusElapsedMs() {
+  let elapsed = focusAccumulatedMs;
+
+  if (focusRunning && focusSegmentStartedAt) {
+    elapsed += Date.now() - focusSegmentStartedAt;
+  }
+
+  return elapsed;
+}
+
+function saveFocusStudySession() {
+  const elapsedSeconds = Math.floor(
+    getFocusElapsedMs() / 1000
+  );
+
+  if (elapsedSeconds <= 0 || !focusSubjectName) return;
+
+  const history = JSON.parse(
+    localStorage.getItem("studyOS-study-history") || "[]"
+  );
+
+  history.push({
+    subject: focusSubjectName,
+    seconds: elapsedSeconds,
+    date: new Date().toISOString()
+  });
+
+  localStorage.setItem(
+    "studyOS-study-history",
+    JSON.stringify(history)
+  );
+}
 const focusQuotes = [
   "Small progress is still progress.",
   "Focus on the task, not the clock.",
