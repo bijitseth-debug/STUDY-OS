@@ -1316,9 +1316,12 @@ function endFocusSession() {
 
   if (!confirmEnd) return;
 
+  saveFocusStudySession();
+
   clearInterval(focusInterval);
 
   focusRunning = false;
+  focusSegmentStartedAt = null;
   focusEndTime = null;
   focusRemaining = 0;
   focusDuration = 0;
