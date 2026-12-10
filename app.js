@@ -1129,6 +1129,9 @@ function startFocusTimer(seconds, subject) {
   focusDuration = seconds;
   focusRemaining = seconds;
   focusSubjectName = subject;
+  focusAccumulatedMs = 0;
+  focusSegmentStartedAt = Date.now();
+  focusSessionSaved = false;
   focusRunning = true;
   focusEndTime = Date.now() + seconds * 1000;
   focusLastQuote = 0;
