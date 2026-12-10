@@ -2365,6 +2365,21 @@ body.notes-reading-fullscreen-active {
   gap: 12px;
   margin-top: 14px;
 }
+.notes-pdf-grid {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, 220px), 1fr)
+  );
+}
+
+.notes-pdf-preview {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
 
 .notes-attachment-card {
   min-width: 0;
