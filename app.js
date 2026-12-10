@@ -2377,14 +2377,20 @@ function openNotes() {
         };
 
         if (images.length > 0) {
-          images.forEach(item => {
+                    images.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "notes-attachment-card";
+
             const image = document.createElement("img");
             image.className = "notes-attachment-preview";
             image.src = URL.createObjectURL(item.blob);
             image.alt = item.name;
             image.style.height = "auto";
 
-            savedImagesGrid.appendChild(image);
+            const removeButton = createRemoveButton(item);
+
+            card.append(image, removeButton);
+            savedImagesGrid.appendChild(card);
           });
 
           viewer.appendChild(savedImagesSection);
