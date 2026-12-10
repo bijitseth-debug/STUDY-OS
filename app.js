@@ -907,15 +907,6 @@ function openFocusMode() {
   section.id = "focusSection";
   section.className = "focus-section";
 
-  section.innerHTML = `
-    <div class="focus-header">
-      <div>
-        <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
-        <h2>Focus Mode</h2>
-        <p>Set your time. Remove distractions. Get started.</p>
-      </div>
-    </div>
-
       section.innerHTML = `
     <div class="focus-header">
       <div>
