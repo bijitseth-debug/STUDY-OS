@@ -1611,6 +1611,22 @@ body.light .assignments-total span {
   font-size: 17px;
   margin-bottom: 20px;
 }
+#focusSubject {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+#focusSubject:focus {
+  border-color: var(--primary);
+}
 
 .focus-time-inputs {
   display: grid;
