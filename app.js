@@ -114,6 +114,318 @@ function updateDashboardTaskCount() {
 
 updateDashboardTaskCount();
 
+/* =================================
+   STUDY OS — ANALYTICS DASHBOARD
+================================= */
+
+function getAnalyticsHistory() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("studyOS-study-history") || "[]"
+    );
+
+    if (!Array.isArray(saved)) return [];
+
+    return saved.filter(session =>
+      session &&
+      typeof session.subject === "string" &&
+      session.subject.trim() &&
+      Number.isFinite(Number(session.seconds)) &&
+      Number(session.seconds) > 0
+    ).map(session => ({
+      subject: session.subject.trim(),
+      seconds: Math.floor(Number(session.seconds)),
+      date: session.date || ""
+    }));
+  } catch (error) {
+    console.error("Could not read study history:", error);
+    return [];
+  }
+}
+
+function formatAnalyticsDuration(seconds, showSeconds = false) {
+  seconds = Math.max(0, Math.floor(seconds));
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+
+  if (showSeconds) {
+    if (hours > 0) {
+      return `${hours}h ${minutes}m ${remainingSeconds}s`;
+    }
+
+    if (minutes > 0) {
+      return `${minutes}m ${remainingSeconds}s`;
+    }
+
+    return `${remainingSeconds}s`;
+  }
+
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes}m`;
+  return `${remainingSeconds}s`;
+}
+
+function updateDashboardStudyHours() {
+  const history = getAnalyticsHistory();
+
+  const totalSeconds = history.reduce(
+    (total, session) => total + session.seconds,
+    0
+  );
+
+  const counter = document.getElementById("studyHours");
+
+  if (counter) {
+    counter.textContent = formatAnalyticsDuration(totalSeconds);
+  }
+}
+
+updateDashboardStudyHours();
+
+const analyticsButton = document.getElementById("analyticsBtn");
+
+analyticsButton.addEventListener("click", openAnalytics);
+
+function openAnalytics() {
+  let section = document.getElementById("analyticsSection");
+
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "analyticsSection";
+    section.className = "analytics-section";
+    mainContent.appendChild(section);
+  }
+
+  renderAnalytics(section);
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function renderAnalytics(section) {
+  const history = getAnalyticsHistory();
+
+  const totalSeconds = history.reduce(
+    (total, session) => total + session.seconds,
+    0
+  );
+
+  const subjectTotals = {};
+
+  history.forEach(session => {
+    subjectTotals[session.subject] =
+      (subjectTotals[session.subject] || 0) + session.seconds;
+  });
+
+  const subjects = Object.entries(subjectTotals)
+    .sort((a, b) => b[1] - a[1]);
+
+  const mostStudied = subjects.length
+    ? subjects[0][0]
+    : "—";
+
+  section.replaceChildren();
+
+  function createElement(tag, className, content) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+
+    return element;
+  }
+
+  const header = createElement("div", "analytics-header");
+
+  const headingArea = createElement("div");
+  headingArea.append(
+    createElement("p", "eyebrow", "YOUR STUDY PERFORMANCE"),
+    createElement("h2", "", "Study Analytics"),
+    createElement(
+      "p",
+      "",
+      "Understand your study habits and track your progress."
+    )
+  );
+
+  header.appendChild(headingArea);
+
+  const summary = createElement("div", "analytics-summary");
+
+  const cards = [
+    {
+      label: "Total Study Time",
+      value: formatAnalyticsDuration(totalSeconds)
+    },
+    {
+      label: "Completed Sessions",
+      value: history.length
+    },
+    {
+      label: "Most Studied Subject",
+      value: mostStudied
+    }
+  ];
+
+  cards.forEach(item => {
+    const card = createElement("article", "analytics-card");
+
+    card.append(
+      createElement("span", "", item.label),
+      createElement("strong", "", item.value)
+    );
+
+    summary.appendChild(card);
+  });
+
+  const subjectPanel = createElement(
+    "div",
+    "analytics-panel"
+  );
+
+  subjectPanel.appendChild(
+    createElement("h3", "", "Subject-wise Study Time")
+  );
+
+  const subjectList = createElement(
+    "div",
+    "analytics-subject-list"
+  );
+
+  if (subjects.length === 0) {
+    subjectList.appendChild(
+      createElement(
+        "p",
+        "analytics-empty",
+        "No subject-wise study data available yet."
+      )
+    );
+  } else {
+    subjects.forEach(([name, seconds]) => {
+      const row = createElement(
+        "div",
+        "analytics-subject-row"
+      );
+
+      const details = createElement(
+        "div",
+        "analytics-subject-details"
+      );
+
+      details.append(
+        createElement("strong", "", name),
+        createElement(
+          "span",
+          "",
+          formatAnalyticsDuration(seconds)
+        )
+      );
+
+      const track = createElement(
+        "div",
+        "analytics-progress-track"
+      );
+
+      const fill = createElement(
+        "div",
+        "analytics-progress-fill"
+      );
+
+      fill.style.width =
+        `${Math.round((seconds / totalSeconds) * 100)}%`;
+
+      track.appendChild(fill);
+      row.append(details, track);
+      subjectList.appendChild(row);
+    });
+  }
+
+  subjectPanel.appendChild(subjectList);
+
+  const recentPanel = createElement(
+    "div",
+    "analytics-panel"
+  );
+
+  recentPanel.appendChild(
+    createElement("h3", "", "Recent Study Sessions")
+  );
+
+  const recentList = createElement(
+    "div",
+    "analytics-recent-list"
+  );
+
+  const recentSessions = [...history]
+    .sort((a, b) => {
+      return (Date.parse(b.date) || 0) -
+             (Date.parse(a.date) || 0);
+    })
+    .slice(0, 10);
+
+  if (recentSessions.length === 0) {
+    recentList.appendChild(
+      createElement(
+        "p",
+        "analytics-empty",
+        "Your completed study sessions will appear here."
+      )
+    );
+  } else {
+    recentSessions.forEach(session => {
+      const row = createElement(
+        "article",
+        "analytics-session"
+      );
+
+      const details = createElement(
+        "div",
+        "analytics-session-details"
+      );
+
+      const timestamp = Date.parse(session.date);
+
+      const dateText = Number.isFinite(timestamp)
+        ? new Date(timestamp).toLocaleString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          })
+        : "Date unavailable";
+
+      details.append(
+        createElement("strong", "", session.subject),
+        createElement("span", "", dateText)
+      );
+
+      const duration = createElement(
+        "span",
+        "analytics-session-duration",
+        formatAnalyticsDuration(session.seconds, true)
+      );
+
+      row.append(details, duration);
+      recentList.appendChild(row);
+    });
+  }
+
+  recentPanel.appendChild(recentList);
+
+  section.append(
+    header,
+    summary,
+    subjectPanel,
+    recentPanel
+  );
+}
+
+
 
 subjectsButton.addEventListener("click", openSubjects);
 
@@ -924,7 +1236,7 @@ function saveFocusStudySession() {
     "studyOS-study-history",
     JSON.stringify(history)
   );
-
+  updateDashboardStudyHours()
   focusSessionSaved = true;
 }
 const focusQuotes = [
