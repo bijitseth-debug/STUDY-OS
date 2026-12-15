@@ -4,7 +4,7 @@ const APP_FILES = [
     "./icons/favicon-32.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png"
+  "./icons/icon-512-maskable.png",
   "./",
   "./index.html",
   "./style.css",
